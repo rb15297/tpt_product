@@ -10,7 +10,10 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 import os
 
-from escape_room_content import ROOMS, COLORS, PRODUCT_TITLE, PRODUCT_SUBTITLE, TAGLINE, MASTER_CODE
+from product import PRODUCT
+
+ROOMS = PRODUCT.rooms
+COLORS = PRODUCT.colors
 
 def hex_to_rgb(hex_str):
     return RGBColor(int(hex_str[:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
@@ -70,21 +73,21 @@ def build_title_slide(prs):
 
     # Title
     add_text_box(slide, Inches(0.5), Inches(1.2), Inches(9), Inches(1),
-                 "🔬 " + PRODUCT_TITLE + " 🔬",
+                 f"{PRODUCT.emoji_prefix} {PRODUCT.title} {PRODUCT.emoji_prefix}",
                  font_size=28, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
 
     # Subtitle
     add_text_box(slide, Inches(1), Inches(2.3), Inches(8), Inches(0.6),
-                 PRODUCT_SUBTITLE,
+                 PRODUCT.subtitle,
                  font_size=36, bold=True, color="accent", alignment=PP_ALIGN.CENTER)
 
     # Tagline
     add_text_box(slide, Inches(1.5), Inches(3.2), Inches(7), Inches(1),
-                 TAGLINE,
+                 PRODUCT.tagline,
                  font_size=18, bold=False, color="primary_light", alignment=PP_ALIGN.CENTER)
 
     # Room icons
-    room_text = "🧪 Matter  •  🌿 Life  •  🌍 Earth  •  🚀 Space"
+    room_text = PRODUCT.theme_icons
     add_text_box(slide, Inches(1), Inches(4.5), Inches(8), Inches(0.6),
                  room_text,
                  font_size=22, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
@@ -210,7 +213,12 @@ def build_challenge_slide(prs, room, challenge, challenge_num, total_challenges)
 
     # Answer choices - styled as boxes
     choice_top = 3.9
-    choice_colors = ["6C63FF", "2ECC71", "E67E22", "C73E1D"]
+    choice_colors = [
+        PRODUCT.colors["room1"],
+        PRODUCT.colors["room2"],
+        PRODUCT.colors["room3"],
+        PRODUCT.colors["accent2"],
+    ]
     for i, choice in enumerate(challenge["choices"]):
         y = choice_top + (i * 0.65)
         add_shape(slide, Inches(0.8), Inches(y), Inches(8.4), Inches(0.55), choice_colors[i])
@@ -342,9 +350,9 @@ def build_final_unlock_slide(prs):
                  font_size=20, color="primary_light", alignment=PP_ALIGN.CENTER)
 
     # Code boxes for each room
-    room_labels = ["🧪 Room 1", "🌿 Room 2", "🌍 Room 3", "🚀 Room 4"]
+    room_labels = [f"{r['icon']} Room {r['number']}" for r in ROOMS]
     room_codes = [r["code"] for r in ROOMS]
-    room_cs = ["room1", "room2", "room3", "room4"]
+    room_cs = [r["color"] for r in ROOMS]
 
     for i in range(4):
         x = 0.5 + (i * 2.35)
@@ -359,11 +367,11 @@ def build_final_unlock_slide(prs):
     add_text_box(slide, Inches(1.5), Inches(4.35), Inches(7), Inches(0.4),
                  "🔓 MASTER CODE:", font_size=18, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
     add_text_box(slide, Inches(1.5), Inches(4.75), Inches(7), Inches(0.6),
-                 MASTER_CODE, font_size=32, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
+                 PRODUCT.master_code, font_size=32, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
 
     # Escape message
     add_text_box(slide, Inches(1), Inches(5.8), Inches(8), Inches(0.8),
-                 "🎊 CONGRATULATIONS! YOU ESCAPED THE SCIENCE LAB! 🎊\n"
+                 f"🎊 CONGRATULATIONS! YOU ESCAPED {PRODUCT.short_title.upper()}! 🎊\n"
                  "The rogue AI has been defeated and all experiments are saved!",
                  font_size=18, bold=True, color="accent", alignment=PP_ALIGN.CENTER)
 
@@ -376,26 +384,23 @@ def build_credits_slide(prs):
     bg.fore_color.rgb = hex_to_rgb(COLORS["primary"])
 
     add_text_box(slide, Inches(1), Inches(1.0), Inches(8), Inches(0.6),
-                 "🔬 The Science Lab Lockdown 🔬",
+                 f"{PRODUCT.emoji_prefix} {PRODUCT.subtitle} {PRODUCT.emoji_prefix}",
                  font_size=28, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
 
     add_text_box(slide, Inches(1), Inches(1.8), Inches(8), Inches(0.5),
-                 "5th Grade NGSS Science Test Prep Escape Room",
+                 f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Test Prep Escape Room",
                  font_size=18, color="primary_light", alignment=PP_ALIGN.CENTER)
 
-    lines = [
-        ("Standards Covered:", True, 16),
-        ("5-PS1-1, 5-PS1-2, 5-PS1-3, 5-PS1-4", False, 14),
-        ("5-LS1-1, 5-LS2-1", False, 14),
-        ("5-ESS1-1, 5-ESS1-2, 5-ESS2-1, 5-ESS2-2, 5-ESS3-1", False, 14),
-        ("5-PS2-1", False, 14),
+    lines = [("Standards Covered:", True, 16)]
+    for s in PRODUCT.standards_list:
+        lines.append((s, False, 14))
+    lines.extend([
         ("", False, 10),
         ("Thank you for your purchase!", True, 18),
         ("If you enjoyed this resource, please leave a review on TPT!", False, 14),
         ("", False, 10),
-        ("© 2026 All rights reserved.", False, 12),
-        ("For classroom use only. Not for redistribution.", False, 12),
-    ]
+        (PRODUCT.copyright_text, False, 12),
+    ])
 
     add_multiline_text(slide, Inches(1), Inches(2.5), Inches(8), Inches(4),
                        lines, color="bg_white", alignment=PP_ALIGN.CENTER)
@@ -419,14 +424,13 @@ def add_room_to_presentation(prs, room):
 
 
 def main():
-    out_dir = os.path.expanduser("~/tpt_product/output")
-    os.makedirs(out_dir, exist_ok=True)
+    out_dir = PRODUCT.output_dir
 
     prs_intro = new_presentation()
     build_title_slide(prs_intro)
     build_instructions_slide(prs_intro)
     add_room_to_presentation(prs_intro, ROOMS[0])
-    path_intro = os.path.join(out_dir, "Intro_And_Room1.pptx")
+    path_intro = out_dir / PRODUCT.output_files["intro_deck"]
     prs_intro.save(path_intro)
     print(f"Saved: {path_intro} ({len(prs_intro.slides)} slides)")
 
@@ -436,8 +440,7 @@ def main():
         if room["number"] == 4:
             build_final_unlock_slide(prs)
             build_credits_slide(prs)
-        out_name = f"Room{room['number']}.pptx"
-        out_path = os.path.join(out_dir, out_name)
+        out_path = PRODUCT.room_deck_path(room["number"])
         prs.save(out_path)
         print(f"Saved: {out_path} ({len(prs.slides)} slides)")
 
