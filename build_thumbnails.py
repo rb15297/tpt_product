@@ -192,19 +192,17 @@ def build_square_cover():
     strip_y = 490
     draw.rectangle([0, strip_y, w, strip_y + 70], fill=(*COLORS["dark"], ))
     
-    domains = ["Matter", "Ecosystems", "Earth", "Space"]
     domain_colors = [COLORS["room1"], COLORS["room2"], COLORS["room3"], COLORS["room4"]]
-    domain_icons = ["PS1", "LS", "ESS2", "ESS1"]
     
     font_domain = get_font(22, bold=True)
     box_w = 240
     total = box_w * 4 + 30 * 3
     start_x = (w - total) // 2
     
-    for i in range(4):
+    for i, room in enumerate(PRODUCT.rooms):
         x = start_x + i * (box_w + 30)
         draw_rounded_rect(draw, [x, strip_y + 10, x + box_w, strip_y + 58], 8, domain_colors[i])
-        draw_centered_text(draw, f"{domains[i]}", strip_y + 18, font_domain, COLORS["white"], x * 2 + box_w)
+        draw_centered_text(draw, room["domain_label"], strip_y + 18, font_domain, COLORS["white"], x * 2 + box_w)
 
     # Feature badges
     badge_y = 600
@@ -229,7 +227,7 @@ def build_square_cover():
 
     # Standards list
     font_std = get_font(20, bold=False)
-    draw_centered_text(draw, "5-PS1  |  5-LS1  |  5-LS2  |  5-ESS1  |  5-ESS2  |  5-ESS3", 745, font_std, COLORS["near_white"], w)
+    draw_centered_text(draw, PRODUCT.pe_strip, 745, font_std, COLORS["near_white"], w)
 
     # "What's Included" section
     inc_y = 810
@@ -312,8 +310,8 @@ def build_wide_preview():
     
     # Standards
     font_std = get_font(22, bold=False)
-    draw.text((60, 360), "Covers: 5-PS1 | 5-LS1 | 5-LS2 | 5-ESS1 | 5-ESS2 | 5-ESS3", 
-              font=font_std, fill=COLORS["near_white"])
+    pe_wide = "Covers: " + PRODUCT.pe_strip.replace("  |  ", " | ")
+    draw.text((60, 360), pe_wide, font=font_std, fill=COLORS["near_white"])
 
     # Feature list
     font_feat = get_font(26, bold=True)
@@ -334,17 +332,13 @@ def build_wide_preview():
     card_w = 380
     card_h = 200
     
-    rooms = [
-        ("Room 1: Matter", COLORS["room1"], "Properties, Conservation\nof Mass, Chemical Changes"),
-        ("Room 2: Life", COLORS["room2"], "Plant Growth, Food Webs\nMatter Cycling"),
-        ("Room 3: Earth", COLORS["room3"], "Earth's Spheres, Water\nDistribution, Resources"),
-        ("Room 4: Space", COLORS["room4"], "Star Brightness, Shadows\nSeasonal Constellations"),
-    ]
-
     font_room = get_font(24, bold=True)
     font_room_desc = get_font(18, bold=False)
     
-    for i, (name, color, desc) in enumerate(rooms):
+    for i, room in enumerate(PRODUCT.rooms):
+        preview_name = f"Room {room['number']}: {room['name'].split()[0]}"
+        color = COLORS[room["color"]]
+        desc = room["blurb"]
         row = i // 2
         col = i % 2
         cx = right_x + col * (card_w // 2 + 15)
@@ -353,9 +347,7 @@ def build_wide_preview():
         ch = card_h
         
         draw_rounded_rect(draw, [cx, cy, cx + cw, cy + ch], 12, color)
-        # Room name
-        draw.text((cx + 15, cy + 15), name, font=font_room, fill=COLORS["white"])
-        # Desc
+        draw.text((cx + 15, cy + 15), preview_name, font=font_room, fill=COLORS["white"])
         lines = desc.split('\n')
         for j, line in enumerate(lines):
             draw.text((cx + 15, cy + 55 + j * 28), line, font=font_room_desc, fill=(*COLORS["white"][:3],))
