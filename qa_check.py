@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Validate escape room content and slide count expectations."""
-from escape_room_content import ROOMS, MASTER_CODE
+from product import PRODUCT
 
 
 def deck_slide_counts():
     """Slides per .pptx file from build_slides.main() sequential release."""
+    rooms = PRODUCT.rooms
     # Title + instructions + [intro, N challenges, room check-in, room code]
-    intro_r1 = 2 + 1 + len(ROOMS[0]["challenges"]) + 2
-    out = {"Intro_And_Room1.pptx": intro_r1}
-    for room in ROOMS[1:3]:
-        out[f"Room{room['number']}.pptx"] = 1 + len(room["challenges"]) + 2
-    r4 = ROOMS[3]
-    out["Room4.pptx"] = 1 + len(r4["challenges"]) + 2 + 2
+    intro_r1 = 2 + 1 + len(rooms[0]["challenges"]) + 2
+    out = {PRODUCT.output_files["intro_deck"]: intro_r1}
+    for room in rooms[1:3]:
+        deck_name = PRODUCT.output_files["room_deck_pattern"].format(n=room["number"])
+        out[deck_name] = 1 + len(room["challenges"]) + 2
+    r4 = rooms[3]
+    deck_name = PRODUCT.output_files["room_deck_pattern"].format(n=r4["number"])
+    out[deck_name] = 1 + len(r4["challenges"]) + 2 + 2
     return out
 
 
@@ -22,7 +25,8 @@ def combined_slide_count():
 
 def main():
     errors = []
-    for room in ROOMS:
+    rooms = PRODUCT.rooms
+    for room in rooms:
         expected_parts = []
         for ch in room["challenges"]:
             digits = ch.get("digits")
@@ -60,18 +64,22 @@ def main():
                 f"Room {room['number']}: digits for keyed correct answers "
                 f"{expected!r} != room code {room['code']!r}"
             )
-    joined = "-".join(r["code"] for r in ROOMS)
-    if joined != MASTER_CODE:
-        errors.append(f"MASTER_CODE {MASTER_CODE!r} != joined room codes {joined!r}")
+    joined = "-".join(r["code"] for r in rooms)
+    if joined != PRODUCT.master_code:
+        errors.append(
+            f"MASTER_CODE {PRODUCT.master_code!r} != joined room codes {joined!r}"
+        )
 
-    for room in ROOMS:
+    for room in rooms:
         for ch in room['challenges']:
             if not (0 <= ch['answer_idx'] < len(ch['choices'])):
                 errors.append(f"Challenge {ch['id']}: invalid answer_idx")
             letter = ch['answer']
             idx_letter = 'ABCD'[ch['answer_idx']] if ch['answer_idx'] < 4 else '?'
             if letter != idx_letter:
-                errors.append(f"Challenge {ch['id']}: answer {letter!r} vs idx letter {idx_letter!r}")
+                errors.append(
+                    f"Challenge {ch['id']}: answer {letter!r} vs idx letter {idx_letter!r}"
+                )
 
     if errors:
         print("QA CHECK FAILED:")
