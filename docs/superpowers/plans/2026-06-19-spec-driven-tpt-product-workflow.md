@@ -807,8 +807,15 @@ In `build_slides.py::build_challenge_slide`, find:
 Replace with:
 
 ```python
-    choice_colors = [PRODUCT.colors[f"room{i+1}"] for i in range(4)]
+    choice_colors = [
+        PRODUCT.colors["room1"],
+        PRODUCT.colors["room2"],
+        PRODUCT.colors["room3"],
+        PRODUCT.colors["accent2"],
+    ]
 ```
+
+**Important:** the original 4th color (`C73E1D`) is `accent2` (red), NOT `room4` (blue, `2980B9`). Choice colors and room colors serve different purposes — A/B/C/D being purple/green/orange/red is a deliberate "4 visually distinct answer choices" palette, independent of which room you're in. Do NOT use `PRODUCT.colors[f"room{i+1}"]` for the 4th slot, that would silently change choice D from red to blue on every challenge slide.
 
 - [ ] **Step 5.7: Replace hardcoded room labels on final unlock slide**
 
@@ -985,12 +992,13 @@ for f in output/Intro_And_Room1.pptx output/Room2.pptx output/Room3.pptx output/
 done
 ```
 
-Expected diffs:
+Expected diffs (and ONLY these):
 
-- **Credits slide of Room4.pptx**: one removed line `'5-PS2-1'` (stray standard cleaned up) and the two copyright lines collapsed into one (`'© 2026 All rights reserved. For classroom use only. Not for redistribution.'`). These are intentional cleanups documented in Steps 5.10.
+- **Room4.pptx slide 7 (final unlock)**: escape message text changes from `'🎊 CONGRATULATIONS! YOU ESCAPED THE SCIENCE LAB! 🎊...'` to `'🎊 CONGRATULATIONS! YOU ESCAPED SCIENCE LAB LOCKDOWN! 🎊...'`. This is `PRODUCT.short_title.upper()` from Step 5.9.
+- **Room4.pptx slide 8 (credits)**: one removed line `'5-PS2-1'` (stray standard cleaned up by sourcing from `PRODUCT.standards_list`) and the two copyright lines collapsed into one (`'© 2026 All rights reserved. For classroom use only. Not for redistribution.'`). These are intentional cleanups documented in Step 5.10.
 - **All other slides**: zero diff lines.
 
-If any *other* diff appears, stop and investigate before committing.
+If any *other* diff appears, stop and investigate before committing. (Visual-only changes won't show in text diffs, but spot-check the choice-color boxes on one challenge slide remain purple/green/orange/red after the refactor.)
 
 - [ ] **Step 5.13: Run qa_check**
 
