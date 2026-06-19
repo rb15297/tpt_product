@@ -7,7 +7,10 @@ Build PDF files for the escape room:
 from fpdf import FPDF
 import os
 
-from escape_room_content import ROOMS, TEACHER_NOTES, PRODUCT_TITLE, MASTER_CODE
+from product import PRODUCT
+
+ROOMS = PRODUCT.rooms
+TEACHER_NOTES = PRODUCT.teacher_notes
 
 def sanitize(text):
     """Replace unicode chars with ASCII equivalents for PDF compatibility."""
@@ -42,6 +45,11 @@ def sanitize(text):
     # Remove any remaining non-latin1 chars
     text = text.encode('latin-1', errors='replace').decode('latin-1')
     return text
+
+
+def hex_to_rgb_tuple(h: str) -> tuple[int, int, int]:
+    """Convert 'F18F01' style hex to (r,g,b) int tuple for FPDF set_*_color."""
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
 class EscapeRoomPDF(FPDF):
@@ -110,7 +118,9 @@ class EscapeRoomPDF(FPDF):
 
 
 def build_teacher_guide():
-    pdf = EscapeRoomPDF(title="Teacher Guide — 5th Grade NGSS Science Escape Room")
+    pdf = EscapeRoomPDF(
+        title=f"Teacher Guide — {PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Escape Room"
+    )
     pdf._skip_first_header = True
     pdf.alias_nb_pages()
     pdf.set_auto_page_break(auto=True, margin=20)
@@ -124,11 +134,11 @@ def build_teacher_guide():
     pdf.ln(3)
     pdf.set_font('Helvetica', 'B', 18)
     pdf.set_text_color(241, 143, 1)
-    pdf.cell(0, 10, "The Science Lab Lockdown", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 10, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(2)
     pdf.set_font('Helvetica', '', 14)
     pdf.set_text_color(46, 134, 171)
-    pdf.cell(0, 8, "5th Grade NGSS Science Test Prep Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 8, f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Test Prep Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(10)
     pdf.set_font('Helvetica', '', 11)
     pdf.set_text_color(80, 80, 80)
@@ -137,7 +147,7 @@ def build_teacher_guide():
     pdf.ln(20)
     pdf.set_font('Helvetica', 'I', 10)
     pdf.set_text_color(150, 150, 150)
-    pdf.cell(0, 6, "2026 All rights reserved. For classroom use only.", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 6, PRODUCT.copyright_text, new_x="LMARGIN", new_y="NEXT", align='C')
 
     # --- Setup Instructions ---
     pdf._skip_first_header = False
@@ -146,7 +156,7 @@ def build_teacher_guide():
 
     pdf.sub_title("Overview")
     pdf.body_text(
-        "This escape room reviews all 5th grade NGSS science standards through "
+        f"This escape room reviews all {PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} standards through "
         "an engaging, game-based activity. Students work through 4 themed rooms. "
         "In EACH room they finish EVERY challenge BEFORE meeting you once.\n\n"
         "DIGIT FLOW (each room):\n"
@@ -199,7 +209,7 @@ def build_teacher_guide():
 
     # --- Standards Alignment ---
     pdf.add_page()
-    pdf.section_title("NGSS Standards Alignment")
+    pdf.section_title(f"{PRODUCT.standards_framework} Standards Alignment")
 
     for room in ROOMS:
         pdf.sub_title(f"Room {room['number']}: {room['name']} — {room['standard_label']}")
@@ -253,7 +263,7 @@ def build_teacher_guide():
             pdf.ln(3)
         pdf.ln(3)
 
-    pdf.sub_title(f"Master Code: {MASTER_CODE}")
+    pdf.sub_title(f"Master Code: {PRODUCT.master_code}")
 
     # --- Differentiation Tips ---
     pdf.add_page()
@@ -282,13 +292,13 @@ def build_teacher_guide():
         "Follow up with targeted practice on missed standards",
     ])
 
-    out = os.path.expanduser("~/tpt_product/output/Teacher_Guide_Answer_Key.pdf")
+    out = str(PRODUCT.output_path("teacher_guide"))
     pdf.output(out)
     print(f"Saved: {out} ({pdf.page_no()} pages)")
 
 
 def build_recording_sheet():
-    pdf = EscapeRoomPDF(title="Student Recording Sheet — Science Lab Lockdown")
+    pdf = EscapeRoomPDF(title=f"Student Recording Sheet — {PRODUCT.subtitle}")
     pdf._skip_first_header = True
     pdf.alias_nb_pages()
     pdf.set_auto_page_break(auto=True, margin=20)
@@ -297,7 +307,7 @@ def build_recording_sheet():
     pdf.ln(3)
     pdf.set_font('Helvetica', 'B', 22)
     pdf.set_text_color(43, 58, 75)
-    pdf.cell(0, 10, "Science Lab Lockdown", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 10, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.set_font('Helvetica', 'B', 16)
     pdf.set_text_color(241, 143, 1)
     pdf.cell(0, 8, "STUDENT RECORDING SHEET", new_x="LMARGIN", new_y="NEXT", align='C')
@@ -326,7 +336,7 @@ def build_recording_sheet():
     )
     pdf.ln(5)
 
-    room_emojis = ["Room 1: Matter Station", "Room 2: Life Lab", "Room 3: Earth Observatory", "Room 4: Space Command"]
+    room_emojis = [f"Room {r['number']}: {r['name']}" for r in ROOMS]
 
     for idx, room in enumerate(ROOMS):
         # Room header
@@ -369,13 +379,13 @@ def build_recording_sheet():
     pdf.set_font('Helvetica', 'I', 10)
     pdf.cell(0, 6, "Did you escape? Circle:    YES  /  NO       How confident are you in your answers?  1  2  3  4  5", new_x="LMARGIN", new_y="NEXT", align='C')
 
-    out = os.path.expanduser("~/tpt_product/output/Student_Recording_Sheet.pdf")
+    out = str(PRODUCT.output_path("recording_sheet"))
     pdf.output(out)
     print(f"Saved: {out} ({pdf.page_no()} pages)")
 
 
 def build_printable_version():
-    pdf = EscapeRoomPDF(title="Printable Escape Room — Science Lab Lockdown")
+    pdf = EscapeRoomPDF(title=f"Printable Escape Room — {PRODUCT.subtitle}")
     pdf._skip_first_header = True
     pdf.alias_nb_pages()
     pdf.set_auto_page_break(auto=True, margin=20)
@@ -385,11 +395,11 @@ def build_printable_version():
     pdf.ln(30)
     pdf.set_font('Helvetica', 'B', 32)
     pdf.set_text_color(43, 58, 75)
-    pdf.cell(0, 15, "The Science Lab Lockdown", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 15, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(3)
     pdf.set_font('Helvetica', 'B', 18)
     pdf.set_text_color(46, 134, 171)
-    pdf.cell(0, 10, "5th Grade NGSS Science Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 10, f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(10)
     pdf.set_font('Helvetica', '', 14)
     pdf.set_text_color(80, 80, 80)
@@ -508,7 +518,7 @@ def build_printable_version():
     pdf.set_font('Helvetica', 'B', 14)
     pdf.cell(0, 12, "  MASTER CODE:   _______ - _______ - _______ - _______", new_x="LMARGIN", new_y="NEXT", fill=True, align='C')
 
-    out = os.path.expanduser("~/tpt_product/output/Printable_Escape_Room_5th_Grade_NGSS.pdf")
+    out = str(PRODUCT.output_path("printable"))
     pdf.output(out)
     print(f"Saved: {out} ({pdf.page_no()} pages)")
 
