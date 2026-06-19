@@ -1,0 +1,519 @@
+"""
+Build PDF files for the escape room:
+1. Teacher Guide (with answer key and standards alignment)
+2. Student Recording Sheet
+3. Printable Escape Room version
+"""
+from fpdf import FPDF
+import os
+
+from escape_room_content import ROOMS, TEACHER_NOTES, PRODUCT_TITLE, MASTER_CODE
+
+def sanitize(text):
+    """Replace unicode chars with ASCII equivalents for PDF compatibility."""
+    replacements = {
+        '\u2014': '--',   # em dash
+        '\u2013': '-',    # en dash
+        '\u2018': "'",    # left single quote
+        '\u2019': "'",    # right single quote  
+        '\u201c': '"',    # left double quote
+        '\u201d': '"',    # right double quote
+        '\u2022': '*',    # bullet
+        '\u2026': '...',  # ellipsis
+        '\u00b2': '2',    # superscript 2
+        '\u2082': '2',    # subscript 2
+        '\u2081': '1',    # subscript 1
+        '\u00b0': 'deg',  # degree symbol
+        # Emojis - replace with text
+        '\U0001f52c': '[LAB]',
+        '\U0001f52c': '[LAB]',
+        '\U0001f9ea': '[TEST]',
+        '\U0001f33f': '[LEAF]',
+        '\U0001f30d': '[EARTH]',
+        '\U0001f680': '[ROCKET]',
+        '\U0001f512': '[LOCK]',
+        '\U0001f513': '[UNLOCK]',
+        '\U0001f511': '[KEY]',
+        '\U0001f389': '[!]',
+        '\U0001f38a': '[!]',
+    }
+    for old, new in replacements.items():
+        text = text.replace(old, new)
+    # Remove any remaining non-latin1 chars
+    text = text.encode('latin-1', errors='replace').decode('latin-1')
+    return text
+
+
+class EscapeRoomPDF(FPDF):
+    def __init__(self, title="", *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.doc_title = sanitize(title)
+
+    def header(self):
+        if self.page_no() > 1 or not hasattr(self, '_skip_first_header') or not self._skip_first_header:
+            self.set_font('Helvetica', 'B', 9)
+            self.set_text_color(100, 100, 100)
+            self.cell(0, 8, self.doc_title, new_x="LMARGIN", new_y="NEXT", align='L')
+            self.line(10, 13, 200, 13)
+            self.ln(3)
+
+    def footer(self):
+        self.set_y(-15)
+        self.set_font('Helvetica', 'I', 8)
+        self.set_text_color(150, 150, 150)
+        self.cell(0, 10, f'Page {self.page_no()}/{{nb}}', new_x="LMARGIN", new_y="NEXT", align='C')
+
+    def cell(self, *args, **kwargs):
+        # Sanitize text if present
+        if args and len(args) >= 3 and isinstance(args[2], str):
+            args = list(args)
+            args[2] = sanitize(args[2])
+            args = tuple(args)
+        return super().cell(*args, **kwargs)
+
+    def multi_cell(self, *args, **kwargs):
+        if args and len(args) >= 3 and isinstance(args[2], str):
+            args = list(args)
+            args[2] = sanitize(args[2])
+            args = tuple(args)
+        return super().multi_cell(*args, **kwargs)
+
+    def section_title(self, text, r=43, g=58, b=75):
+        self.set_font('Helvetica', 'B', 16)
+        self.set_text_color(r, g, b)
+        self.cell(0, 10, text, new_x="LMARGIN", new_y="NEXT")
+        self.set_draw_color(r, g, b)
+        self.line(10, self.get_y(), 200, self.get_y())
+        self.ln(4)
+
+    def sub_title(self, text, r=46, g=134, b=171):
+        self.set_font('Helvetica', 'B', 13)
+        self.set_text_color(r, g, b)
+        self.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
+        self.ln(2)
+
+    def body_text(self, text, bold=False):
+        self.set_font('Helvetica', 'B' if bold else '', 11)
+        self.set_text_color(30, 30, 30)
+        self.multi_cell(0, 6, text, new_x="LMARGIN", new_y="NEXT")
+        self.ln(2)
+
+    def bullet_list(self, items):
+        self.set_font('Helvetica', '', 11)
+        self.set_text_color(30, 30, 30)
+        for item in items:
+            self.cell(8)
+            self.cell(5, 6, chr(8226))
+            self.multi_cell(0, 6, f" {item}", new_x="LMARGIN", new_y="NEXT")
+            self.ln(1)
+        self.ln(2)
+
+
+def build_teacher_guide():
+    pdf = EscapeRoomPDF(title="Teacher Guide — 5th Grade NGSS Science Escape Room")
+    pdf._skip_first_header = True
+    pdf.alias_nb_pages()
+    pdf.set_auto_page_break(auto=True, margin=20)
+
+    # --- Cover Page ---
+    pdf.add_page()
+    pdf.ln(25)
+    pdf.set_font('Helvetica', 'B', 28)
+    pdf.set_text_color(43, 58, 75)
+    pdf.cell(0, 15, "TEACHER GUIDE", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(3)
+    pdf.set_font('Helvetica', 'B', 18)
+    pdf.set_text_color(241, 143, 1)
+    pdf.cell(0, 10, "The Science Lab Lockdown", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(2)
+    pdf.set_font('Helvetica', '', 14)
+    pdf.set_text_color(46, 134, 171)
+    pdf.cell(0, 8, "5th Grade NGSS Science Test Prep Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(10)
+    pdf.set_font('Helvetica', '', 11)
+    pdf.set_text_color(80, 80, 80)
+    pdf.cell(0, 6, "Includes: Setup Instructions, Standards Alignment,", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 6, "Answer Key, and Differentiation Tips", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(20)
+    pdf.set_font('Helvetica', 'I', 10)
+    pdf.set_text_color(150, 150, 150)
+    pdf.cell(0, 6, "2026 All rights reserved. For classroom use only.", new_x="LMARGIN", new_y="NEXT", align='C')
+
+    # --- Setup Instructions ---
+    pdf._skip_first_header = False
+    pdf.add_page()
+    pdf.section_title("Setup Instructions")
+
+    pdf.sub_title("Overview")
+    pdf.body_text(
+        "This escape room reviews all 5th grade NGSS science standards through "
+        "an engaging, game-based activity. Students work through 4 themed rooms. "
+        "In EACH room they finish EVERY challenge BEFORE meeting you once.\n\n"
+        "DIGIT FLOW (each room):\n"
+        "  * Students circle one letter per challenge (A-D) IN ORDER.\n"
+        "  * At check-in students show THEIR chosen letters.\n"
+        "  * For EACH challenge you give ONE digit — the digit tied to THEIR chosen letter "
+        "(use the Answer Key choice-to-digit map for that challenge).\n"
+        "  * Students concatenate those digits in challenge order.\n"
+        "  * On the ROOM CODE slide they COMPARE their string against the ROOM CODE shown there.\n"
+        "       - MATCH: their choices line up with the correct science answers (the code matches).\n"
+        "       - NO MATCH: revise wrong items on the sheet and check in again until the string matches.\n\n"
+        "Teachers use the choice-to-digit Answer Key below — one digit per challenge for the letter teams actually circled."
+    )
+
+    pdf.sub_title("Time Required")
+    pdf.body_text(f"Setup: {TEACHER_NOTES['setup_time']}")
+    pdf.body_text(f"Activity: {TEACHER_NOTES['activity_time']}")
+    pdf.body_text(f"Grouping: {TEACHER_NOTES['grouping']}")
+
+    pdf.sub_title("Materials — Digital Version")
+    pdf.bullet_list(TEACHER_NOTES["materials_digital"])
+
+    pdf.sub_title("Materials — Printable Version")
+    pdf.bullet_list(TEACHER_NOTES["materials_print"])
+
+    pdf.sub_title("Digital Version Setup (Google Slides)")
+    pdf.body_text(
+        "Issue one room deck at a time. Teams finish all challenges in that room, "
+        "then meet you once. Use the Answer Key tables: for each challenge, read the letter the team chose (A–D) "
+        "and announce the matching digit in challenge order. Do not give a code that ignores their actual choices.\n\n"
+        "IMPORTANT: Do not hand out the full room code as a fixed phrase. Every digit must correspond to the "
+        "letter they chose for that challenge via the chart so the room code becomes a check on their work."
+    )
+    pdf.body_text(
+        "Includes four decks: Intro_And_Room1.pptx (title, how-to-play, Room 1), "
+        "Room2.pptx, Room3.pptx, and Room4.pptx (Room 4 plus final unlock and credits)."
+    )
+    pdf.body_text("1. Upload only the deck students should see to Google Drive")
+    pdf.body_text("2. Open with Google Slides")
+    pdf.body_text("3. Share with students via Google Classroom or a shared link")
+    pdf.body_text("4. Set sharing to 'Viewer' so students cannot edit slides")
+    pdf.body_text("5. Distribute recording sheets (print or digital)")
+
+    pdf.sub_title("Printable Version Setup")
+    pdf.body_text("1. Print one set of room challenge pages per group")
+    pdf.body_text("2. Print recording sheets (one per student)")
+    pdf.body_text("3. Optional: Place each room's pages in a separate envelope/folder")
+    pdf.body_text("4. Optional: Set up room stations around the classroom")
+    pdf.body_text("5. Groups rotate through rooms or work through in sequence")
+
+    # --- Standards Alignment ---
+    pdf.add_page()
+    pdf.section_title("NGSS Standards Alignment")
+
+    for room in ROOMS:
+        pdf.sub_title(f"Room {room['number']}: {room['name']} — {room['standard_label']}")
+        for ch in room["challenges"]:
+            pdf.set_font('Helvetica', 'B', 10)
+            pdf.set_text_color(30, 30, 30)
+            pdf.cell(0, 6, f"Challenge {ch['id']}:", new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font('Helvetica', '', 10)
+            items = [
+                f"Performance Expectation: {ch['standard']}",
+                f"Science & Engineering Practice: {ch['practice']}",
+                f"Crosscutting Concept: {ch['crosscut']}",
+            ]
+            pdf.bullet_list(items)
+
+    # --- Answer Key ---
+    pdf.add_page()
+    pdf.section_title("Answer Key", r=59, g=178, b=115)
+
+    pdf.body_text(
+        "When a team checks in, ask to see every answer in challenge order. For each row, look up the digit for "
+        "the letter they circled (the full A/B/C/D map is below). They write those digits side by side and compare "
+        "to the room code on the Room Code slide.\n\n"
+        "If the string matches the printed room code (and you used the key consistently), their science answers are correct. "
+        "If it does not match, at least one chosen letter is wrong—they fix the sheet and return for updated digits."
+    )
+    pdf.ln(2)
+
+    for room in ROOMS:
+        pdf.sub_title(f"Room {room['number']}: {room['name']} (Code: {room['code']})")
+        for ch in room["challenges"]:
+            d = ch["digits"]
+            dk = "  |  ".join(f"{L} -> {d[L]}" for L in "ABCD")
+            correct_digit = d[ch["answer"]]
+            pdf.set_font('Helvetica', 'B', 11)
+            pdf.set_text_color(30, 30, 30)
+            line1 = (
+                f"Challenge {ch['id']} ({ch['standard']}): "
+                f"correct letter = {ch['answer']} -> digit {correct_digit} toward room code"
+            )
+            pdf.cell(0, 7, line1, new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font('Helvetica', 'I', 10)
+            pdf.set_text_color(60, 60, 60)
+            pdf.cell(0, 6, "  Choice-to-digit map (announce the digit for THEIR letter):", new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font('Helvetica', '', 10)
+            pdf.set_text_color(50, 50, 50)
+            pdf.multi_cell(0, 5, f"  {dk}", new_x="LMARGIN", new_y="NEXT")
+            pdf.set_font('Helvetica', '', 10)
+            pdf.set_text_color(80, 80, 80)
+            pdf.multi_cell(0, 5, f"  Rationale: {ch['explanation']}", new_x="LMARGIN", new_y="NEXT")
+            pdf.ln(3)
+        pdf.ln(3)
+
+    pdf.sub_title(f"Master Code: {MASTER_CODE}")
+
+    # --- Differentiation Tips ---
+    pdf.add_page()
+    pdf.section_title("Differentiation Tips")
+
+    pdf.sub_title("For Struggling Learners")
+    pdf.bullet_list(TEACHER_NOTES["differentiation"]["struggling"])
+
+    pdf.sub_title("For Advanced Learners")
+    pdf.bullet_list(TEACHER_NOTES["differentiation"]["advanced"])
+
+    pdf.sub_title("Accommodation Ideas")
+    pdf.bullet_list([
+        "Read challenges aloud for students who need auditory support",
+        "Provide enlarged print versions for students with visual needs",
+        "Allow extra time beyond the suggested 45-60 minutes",
+        "Let students work in pairs instead of larger groups",
+        "Provide sentence starters for written explanation extensions",
+    ])
+
+    pdf.sub_title("Assessment Suggestions")
+    pdf.bullet_list([
+        "Use the recording sheet as a formative assessment",
+        "Note which rooms/questions students struggled with for reteaching",
+        "Have students write reflections on their weakest science area",
+        "Follow up with targeted practice on missed standards",
+    ])
+
+    out = os.path.expanduser("~/tpt_product/output/Teacher_Guide_Answer_Key.pdf")
+    pdf.output(out)
+    print(f"Saved: {out} ({pdf.page_no()} pages)")
+
+
+def build_recording_sheet():
+    pdf = EscapeRoomPDF(title="Student Recording Sheet — Science Lab Lockdown")
+    pdf._skip_first_header = True
+    pdf.alias_nb_pages()
+    pdf.set_auto_page_break(auto=True, margin=20)
+
+    pdf.add_page()
+    pdf.ln(3)
+    pdf.set_font('Helvetica', 'B', 22)
+    pdf.set_text_color(43, 58, 75)
+    pdf.cell(0, 10, "Science Lab Lockdown", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.set_font('Helvetica', 'B', 16)
+    pdf.set_text_color(241, 143, 1)
+    pdf.cell(0, 8, "STUDENT RECORDING SHEET", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(5)
+
+    # Name / Date / Team
+    pdf.set_font('Helvetica', '', 12)
+    pdf.set_text_color(30, 30, 30)
+    pdf.cell(60, 8, "Name: ____________________________")
+    pdf.cell(60, 8, "Date: ______________")
+    pdf.cell(60, 8, "Team: ______________", new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(3)
+    pdf.set_font('Helvetica', 'I', 10)
+    pdf.set_text_color(80, 80, 80)
+    pdf.multi_cell(
+        0, 5,
+        "DIGIT FLOW: Solve every challenge in a room BEFORE meeting the teacher ONCE.\n\n"
+        "Show your group's chosen letters A-D IN ORDER.\n\n"
+        "For EACH challenge, your teacher gives ONE digit tied to whichever letter YOUR team ACTUALLY circled "
+        "(not automatically the correct science answer—you test that NEXT).\n\n"
+        "Write those digits LEFT-TO-RIGHT following the challenge IDs for that room, then hurry to "
+        "the ROOM CODE slides to see if YOUR string MATCHES.\n\n"
+        "- MATCH => room locked open.\n\n"
+        "- MIS-MATCH => fix the sheet FIRST, revisit your teacher SECOND for a rebuilt digit string!",
+        new_x="LMARGIN", new_y="NEXT", align='C',
+    )
+    pdf.ln(5)
+
+    room_emojis = ["Room 1: Matter Station", "Room 2: Life Lab", "Room 3: Earth Observatory", "Room 4: Space Command"]
+
+    for idx, room in enumerate(ROOMS):
+        # Room header
+        pdf.set_fill_color(46, 134, 171)
+        pdf.set_text_color(255, 255, 255)
+        pdf.set_font('Helvetica', 'B', 13)
+        pdf.cell(0, 8, f"  {room['icon']}  {room_emojis[idx]}", new_x="LMARGIN", new_y="NEXT", fill=True)
+        pdf.ln(2)
+
+        # Challenge rows
+        pdf.set_text_color(30, 30, 30)
+        for ch in room["challenges"]:
+            pdf.set_font('Helvetica', 'B', 11)
+            pdf.cell(40, 7, f"  Challenge {ch['id']}:")
+            pdf.set_font('Helvetica', '', 11)
+            pdf.cell(75, 7, "My Answer:  A  B  C  D")
+            pdf.cell(0, 7, f"({ch['standard']})", new_x="LMARGIN", new_y="NEXT")
+            pdf.ln(1)
+
+        # Room digit boxes (challenge order echoed in label so teams align digits)
+        pdf.set_font('Helvetica', 'B', 12)
+        pdf.set_draw_color(241, 143, 1)
+        seq = " -> ".join(c["id"] for c in room["challenges"])
+        box_label = (
+            f"  ROOM {room['number']} — teacher digits ({seq}):"
+            + "  " + (" ___ " * len(room["code"]))
+        )
+        pdf.multi_cell(0, 9, box_label, new_x="LMARGIN", new_y="NEXT", border=1)
+        pdf.ln(4)
+
+    # Master code
+    pdf.ln(3)
+    pdf.set_fill_color(59, 178, 115)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font('Helvetica', 'B', 14)
+    pdf.cell(0, 10, "  MASTER OVERRIDE CODE:   _______ - _______ - _______ - _______", new_x="LMARGIN", new_y="NEXT", fill=True)
+    pdf.ln(5)
+
+    pdf.set_text_color(100, 100, 100)
+    pdf.set_font('Helvetica', 'I', 10)
+    pdf.cell(0, 6, "Did you escape? Circle:    YES  /  NO       How confident are you in your answers?  1  2  3  4  5", new_x="LMARGIN", new_y="NEXT", align='C')
+
+    out = os.path.expanduser("~/tpt_product/output/Student_Recording_Sheet.pdf")
+    pdf.output(out)
+    print(f"Saved: {out} ({pdf.page_no()} pages)")
+
+
+def build_printable_version():
+    pdf = EscapeRoomPDF(title="Printable Escape Room — Science Lab Lockdown")
+    pdf._skip_first_header = True
+    pdf.alias_nb_pages()
+    pdf.set_auto_page_break(auto=True, margin=20)
+
+    # Cover page
+    pdf.add_page()
+    pdf.ln(30)
+    pdf.set_font('Helvetica', 'B', 32)
+    pdf.set_text_color(43, 58, 75)
+    pdf.cell(0, 15, "The Science Lab Lockdown", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(3)
+    pdf.set_font('Helvetica', 'B', 18)
+    pdf.set_text_color(46, 134, 171)
+    pdf.cell(0, 10, "5th Grade NGSS Science Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(10)
+    pdf.set_font('Helvetica', '', 14)
+    pdf.set_text_color(80, 80, 80)
+    pdf.cell(0, 8, "A rogue AI has locked down the school science lab!", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 8, "Solve challenges in 4 rooms to collect codes and escape!", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(15)
+    pdf.set_font('Helvetica', 'B', 12)
+    pdf.set_text_color(241, 143, 1)
+    room_labels = " | ".join([f"{r['icon']} {r['name']}" for r in ROOMS])
+    pdf.cell(0, 8, room_labels, new_x="LMARGIN", new_y="NEXT", align='C')
+
+    pdf._skip_first_header = False
+
+    # Each room
+    for room in ROOMS:
+        # Room title page
+        pdf.add_page()
+        pdf.ln(5)
+        pdf.set_font('Helvetica', 'B', 24)
+        pdf.set_text_color(43, 58, 75)
+        pdf.cell(0, 12, f"ROOM {room['number']}: {room['name'].upper()}", new_x="LMARGIN", new_y="NEXT", align='C')
+        pdf.set_font('Helvetica', 'I', 12)
+        pdf.set_text_color(46, 134, 171)
+        pdf.cell(0, 7, room["standard_label"], new_x="LMARGIN", new_y="NEXT", align='C')
+        pdf.ln(5)
+        pdf.set_font('Helvetica', '', 12)
+        pdf.set_text_color(50, 50, 50)
+        pdf.multi_cell(0, 7, room["intro"], new_x="LMARGIN", new_y="NEXT", align='C')
+        pdf.ln(10)
+
+        # Challenges
+        for i, ch in enumerate(room["challenges"]):
+            if pdf.get_y() > 200:
+                pdf.add_page()
+
+            pdf.set_draw_color(46, 134, 171)
+            pdf.line(10, pdf.get_y(), 200, pdf.get_y())
+            pdf.ln(3)
+
+            pdf.set_font('Helvetica', 'B', 14)
+            pdf.set_text_color(43, 58, 75)
+            pdf.cell(0, 8, f"Challenge {ch['id']} ({ch['standard']})", new_x="LMARGIN", new_y="NEXT")
+
+            pdf.set_font('Helvetica', 'I', 9)
+            pdf.set_text_color(120, 120, 120)
+            pdf.cell(0, 5, f"Practice: {ch['practice']}  |  Crosscutting: {ch['crosscut']}", new_x="LMARGIN", new_y="NEXT")
+            pdf.ln(3)
+
+            pdf.set_font('Helvetica', '', 12)
+            pdf.set_text_color(30, 30, 30)
+            pdf.multi_cell(0, 6, ch["question"], new_x="LMARGIN", new_y="NEXT")
+            pdf.ln(3)
+
+            for choice in ch["choices"]:
+                pdf.set_font('Helvetica', '', 11)
+                pdf.cell(8)
+                pdf.multi_cell(0, 6, choice, new_x="LMARGIN", new_y="NEXT")
+                pdf.ln(1)
+
+            pdf.ln(3)
+
+        # Room code check page
+        if pdf.get_y() > 220:
+            pdf.add_page()
+        pdf.ln(5)
+        pdf.set_draw_color(241, 143, 1)
+        pdf.set_fill_color(241, 143, 1)
+        pdf.set_text_color(255, 255, 255)
+        pdf.set_font('Helvetica', 'B', 14)
+        code_len = len(room["code"])
+        pdf.cell(
+            0, 10,
+            f"  ROOM {room['number']} DIGIT LOCK (challenge order: "
+            f"{ ' -> '.join(c['id'] for c in room['challenges']) }):  "
+            + "  ___  " * code_len,
+            new_x="LMARGIN", new_y="NEXT", fill=True,
+        )
+        pdf.ln(2)
+        pdf.set_font('Helvetica', 'I', 10)
+        pdf.set_text_color(100, 100, 100)
+        pdf.multi_cell(
+            0, 6,
+            "Finish every challenge in this room first. Then ONE check-in: show your circled letters in order ("
+            + ", ".join(c["id"] for c in room["challenges"])
+            + "). Your teacher gives one digit per letter YOU chose. Write them left to right and compare to the "
+            "room code on the slides. If the string does not match, fix your answers and check in again.",
+            new_x="LMARGIN", new_y="NEXT",
+        )
+        pdf.ln(5)
+
+    # Final page - Master Override
+    pdf.add_page()
+    pdf.ln(20)
+    pdf.set_font('Helvetica', 'B', 26)
+    pdf.set_text_color(59, 178, 115)
+    pdf.cell(0, 12, "MASTER OVERRIDE", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.set_font('Helvetica', 'B', 16)
+    pdf.set_text_color(43, 58, 75)
+    pdf.cell(0, 10, "FINAL UNLOCK", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(10)
+    pdf.set_font('Helvetica', '', 13)
+    pdf.set_text_color(50, 50, 50)
+    pdf.cell(0, 8, "Enter the codes from ALL FOUR rooms to escape the lab!", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.ln(10)
+
+    for room in ROOMS:
+        pdf.set_font('Helvetica', 'B', 12)
+        pdf.set_text_color(43, 58, 75)
+        code_len = len(room["code"])
+        pdf.cell(0, 9, f"Room {room['number']} ({room['name']}):  " + "  ___  " * code_len, new_x="LMARGIN", new_y="NEXT", align='C')
+        pdf.ln(2)
+
+    pdf.ln(8)
+    pdf.set_fill_color(59, 178, 115)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font('Helvetica', 'B', 14)
+    pdf.cell(0, 12, "  MASTER CODE:   _______ - _______ - _______ - _______", new_x="LMARGIN", new_y="NEXT", fill=True, align='C')
+
+    out = os.path.expanduser("~/tpt_product/output/Printable_Escape_Room_5th_Grade_NGSS.pdf")
+    pdf.output(out)
+    print(f"Saved: {out} ({pdf.page_no()} pages)")
+
+
+if __name__ == "__main__":
+    build_teacher_guide()
+    build_recording_sheet()
+    build_printable_version()
