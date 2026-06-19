@@ -1,0 +1,51 @@
+title: "Science Escape Room: 5th Grade NGSS Test Prep Review"
+subtitle: "The Science Lab Lockdown"
+short_title: "Science Lab Lockdown"
+tagline: |
+  A rogue AI has locked down the school science lab!
+  Use your science knowledge to solve challenges and escape!
+
+grade: "5th Grade"
+subject: "Science"
+standards_framework: "NGSS"
+standards_list:
+  - "5-PS1-1, 5-PS1-2, 5-PS1-3, 5-PS1-4"
+  - "5-LS1-1, 5-LS2-1"
+  - "5-ESS1-1, 5-ESS1-2, 5-ESS2-1, 5-ESS2-2, 5-ESS3-1"
+
+theme_icons: "🧪 Matter  •  🌿 Life  •  🌍 Earth  •  🚀 Space"
+emoji_prefix: "🔬"
+
+colors:
+  primary_dark: "1B3A4B"
+  primary: "2E86AB"
+  primary_light: "A3D5FF"
+  accent: "F18F01"
+  accent2: "C73E1D"
+  success: "3BB273"
+  bg_light: "F5F5F5"
+  bg_white: "FFFFFF"
+  text_dark: "1A1A2E"
+  text_medium: "4A4A4A"
+  room1: "6C63FF"
+  room2: "2ECC71"
+  room3: "E67E22"
+  room4: "2980B9"
+
+output_dir: "output"
+output_files:
+  intro_deck: "Intro_And_Room1.pptx"
+  room_deck_pattern: "Room{n}.pptx"
+  teacher_guide: "Teacher_Guide_Answer_Key.pdf"
+  recording_sheet: "Student_Recording_Sheet.pdf"
+  printable: "Printable_Escape_Room_5th_Grade_NGSS.pdf"
+  thumbnail_square: "TPT_Cover_Square_1200x1200.png"
+  thumbnail_preview: "TPT_Preview_Wide_1920x1080.png"
+  thumbnail_small: "TPT_Thumbnail_600x600.png"
+
+copyright_year: 2026
+copyright_text: "© 2026 All rights reserved. For classroom use only. Not for redistribution."
+
+seo:
+  tpt_title: "5th Grade NGSS Science Escape Room - Test Prep Review Game"
+  tpt_keywords: ["NGSS", "5th grade science", "escape room", "test prep", "review game"]
