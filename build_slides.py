@@ -1,7 +1,6 @@
 """
 Build the interactive escape room as separate .pptx decks for sequential teacher release
-(Google Slides compatible): Intro_And_Room1.pptx, Room2.pptx, Room3.pptx, Room4.pptx.
-Per room: intro, all challenge slides, one room check-in slide, then room code slide.
+(Google Slides compatible). Per room: intro, all challenge slides, one room check-in slide, then room code slide.
 """
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu

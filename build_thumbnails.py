@@ -188,7 +188,7 @@ def build_square_cover():
     font_sub = get_font(26, bold=False)
     draw_centered_text(draw, f"{PRODUCT.grade} {PRODUCT.standards_framework} Test Prep Review", title_y + 165, font_sub, COLORS["near_white"], w)
 
-    # Science domains strip
+    # Domain strip
     strip_y = 490
     draw.rectangle([0, strip_y, w, strip_y + 70], fill=(*COLORS["dark"], ))
     
@@ -221,7 +221,7 @@ def build_square_cover():
         draw_rounded_rect(draw, [x, badge_y, x + badge_w, badge_y + 50], 10, color)
         draw_centered_text(draw, text, badge_y + 10, font_badge, COLORS["white"], x * 2 + badge_w)
 
-    # "Aligned to NGSS Standards" text
+    # Standards alignment text
     font_ngss = get_font(28, bold=True)
     draw_centered_text(draw, f"Aligned to ALL {PRODUCT.grade} {PRODUCT.standards_framework} Standards", 700, font_ngss, COLORS["primary_light"], w)
 
@@ -317,7 +317,7 @@ def build_wide_preview():
     font_feat = get_font(26, bold=True)
     features = [
         ("14 Rigorous, Three-Dimensional Questions", COLORS["success"]),
-        ("4 Themed Science Rooms", COLORS["primary"]),
+        (f"4 Themed {PRODUCT.subject} Rooms", COLORS["primary"]),
         ("Digital + Printable Versions", COLORS["accent"]),
         ("Answer Key + Teacher Guide", COLORS["room1"]),
         ("Student Recording Sheet", COLORS["room2"]),

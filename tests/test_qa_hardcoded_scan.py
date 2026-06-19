@@ -12,11 +12,14 @@ def fake_workspace(tmp_path, monkeypatch):
         title: "Forbidden Title 12345"
         subtitle: "Forbidden Subtitle 67890"
         short_title: "Forbidden Short"
-        tagline: "t"
+        tagline: |
+          Unique tagline line one for scan tests
+          second line
         grade: "5th Grade"
         subject: "Science"
         standards_framework: "NGSS"
         standards_list: ["x"]
+        pe_strip: "5-PS1 | 5-LS1"
         theme_icons: "a • b"
         emoji_prefix: "X"
         colors: {primary: "111111"}
@@ -67,6 +70,41 @@ def test_scan_fails_on_hardcoded_subtitle(fake_workspace):
     )
     violations = scan_workspace(fake_workspace)
     assert any("Forbidden Subtitle 67890" in v for v in violations)
+
+
+def test_scan_fails_on_hardcoded_output_filename(fake_workspace):
+    """output_files values like intro_deck filename must not appear verbatim in scripts."""
+    from qa_scan import scan_workspace
+    (fake_workspace / "build_pdfs.py").write_text('path = "Intro.pptx"\n')
+    violations = scan_workspace(fake_workspace)
+    assert any("Intro.pptx" in v for v in violations)
+
+
+def test_scan_fails_on_hardcoded_grade(fake_workspace):
+    from qa_scan import scan_workspace
+    (fake_workspace / "build_slides.py").write_text('g = "5th Grade"\n')
+    violations = scan_workspace(fake_workspace)
+    assert any("5th Grade" in v for v in violations)
+
+
+def test_scan_fails_on_hardcoded_tagline_first_line(fake_workspace):
+    import yaml
+    from qa_scan import scan_workspace
+    spec_path = fake_workspace / "product_spec.yaml"
+    spec = yaml.safe_load(spec_path.read_text())
+    spec["tagline"] = "First line here\nsecond line"
+    spec_path.write_text(yaml.safe_dump(spec))
+    (fake_workspace / "build_pdfs.py").write_text('x = "First line here"\n')
+    violations = scan_workspace(fake_workspace)
+    assert any("First line here" in v for v in violations)
+
+
+def test_scan_flags_non_allowlisted_py_files(fake_workspace):
+    """*.py glob must scan files outside build_*.py pattern."""
+    from qa_scan import scan_workspace
+    (fake_workspace / "orphan_helper.py").write_text('"Forbidden Title 12345"\n')
+    violations = scan_workspace(fake_workspace)
+    assert any("orphan_helper.py" in v for v in violations)
 
 
 def test_scan_ignores_product_py_itself(fake_workspace):
