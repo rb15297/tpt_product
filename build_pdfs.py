@@ -52,6 +52,24 @@ def hex_to_rgb_tuple(h: str) -> tuple[int, int, int]:
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
+def _rgb(key: str) -> tuple[int, int, int]:
+    return hex_to_rgb_tuple(PRODUCT.colors[key])
+
+
+PRIMARY_DARK = _rgb("primary_dark")
+PRIMARY = _rgb("primary")
+ACCENT = _rgb("accent")
+SUCCESS = _rgb("success")
+TEXT_DARK = _rgb("text_dark")
+TEXT_MEDIUM = _rgb("text_medium")
+WHITE = (255, 255, 255)
+GRAY_HEADER = (100, 100, 100)
+GRAY_FOOTER = (150, 150, 150)
+GRAY_MUTED = (120, 120, 120)
+GRAY_LABEL = (50, 50, 50)
+GRAY_SUB = (60, 60, 60)
+
+
 class EscapeRoomPDF(FPDF):
     def __init__(self, title="", *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -60,7 +78,7 @@ class EscapeRoomPDF(FPDF):
     def header(self):
         if self.page_no() > 1 or not hasattr(self, '_skip_first_header') or not self._skip_first_header:
             self.set_font('Helvetica', 'B', 9)
-            self.set_text_color(100, 100, 100)
+            self.set_text_color(*GRAY_HEADER)
             self.cell(0, 8, self.doc_title, new_x="LMARGIN", new_y="NEXT", align='L')
             self.line(10, 13, 200, 13)
             self.ln(3)
@@ -68,7 +86,7 @@ class EscapeRoomPDF(FPDF):
     def footer(self):
         self.set_y(-15)
         self.set_font('Helvetica', 'I', 8)
-        self.set_text_color(150, 150, 150)
+        self.set_text_color(*GRAY_FOOTER)
         self.cell(0, 10, f'Page {self.page_no()}/{{nb}}', new_x="LMARGIN", new_y="NEXT", align='C')
 
     def cell(self, *args, **kwargs):
@@ -86,7 +104,9 @@ class EscapeRoomPDF(FPDF):
             args = tuple(args)
         return super().multi_cell(*args, **kwargs)
 
-    def section_title(self, text, r=43, g=58, b=75):
+    def section_title(self, text, r=None, g=None, b=None):
+        if r is None:
+            r, g, b = PRIMARY_DARK
         self.set_font('Helvetica', 'B', 16)
         self.set_text_color(r, g, b)
         self.cell(0, 10, text, new_x="LMARGIN", new_y="NEXT")
@@ -94,7 +114,9 @@ class EscapeRoomPDF(FPDF):
         self.line(10, self.get_y(), 200, self.get_y())
         self.ln(4)
 
-    def sub_title(self, text, r=46, g=134, b=171):
+    def sub_title(self, text, r=None, g=None, b=None):
+        if r is None:
+            r, g, b = PRIMARY
         self.set_font('Helvetica', 'B', 13)
         self.set_text_color(r, g, b)
         self.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
@@ -102,13 +124,13 @@ class EscapeRoomPDF(FPDF):
 
     def body_text(self, text, bold=False):
         self.set_font('Helvetica', 'B' if bold else '', 11)
-        self.set_text_color(30, 30, 30)
+        self.set_text_color(*TEXT_DARK)
         self.multi_cell(0, 6, text, new_x="LMARGIN", new_y="NEXT")
         self.ln(2)
 
     def bullet_list(self, items):
         self.set_font('Helvetica', '', 11)
-        self.set_text_color(30, 30, 30)
+        self.set_text_color(*TEXT_DARK)
         for item in items:
             self.cell(8)
             self.cell(5, 6, chr(8226))
@@ -129,24 +151,24 @@ def build_teacher_guide():
     pdf.add_page()
     pdf.ln(25)
     pdf.set_font('Helvetica', 'B', 28)
-    pdf.set_text_color(43, 58, 75)
+    pdf.set_text_color(*PRIMARY_DARK)
     pdf.cell(0, 15, "TEACHER GUIDE", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(3)
     pdf.set_font('Helvetica', 'B', 18)
-    pdf.set_text_color(241, 143, 1)
+    pdf.set_text_color(*ACCENT)
     pdf.cell(0, 10, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(2)
     pdf.set_font('Helvetica', '', 14)
-    pdf.set_text_color(46, 134, 171)
+    pdf.set_text_color(*PRIMARY)
     pdf.cell(0, 8, f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Test Prep Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(10)
     pdf.set_font('Helvetica', '', 11)
-    pdf.set_text_color(80, 80, 80)
+    pdf.set_text_color(*TEXT_MEDIUM)
     pdf.cell(0, 6, "Includes: Setup Instructions, Standards Alignment,", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.cell(0, 6, "Answer Key, and Differentiation Tips", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(20)
     pdf.set_font('Helvetica', 'I', 10)
-    pdf.set_text_color(150, 150, 150)
+    pdf.set_text_color(*GRAY_FOOTER)
     pdf.cell(0, 6, PRODUCT.copyright_text, new_x="LMARGIN", new_y="NEXT", align='C')
 
     # --- Setup Instructions ---
@@ -190,9 +212,12 @@ def build_teacher_guide():
         "IMPORTANT: Do not hand out the full room code as a fixed phrase. Every digit must correspond to the "
         "letter they chose for that challenge via the chart so the room code becomes a check on their work."
     )
+    intro_deck = PRODUCT.output_files["intro_deck"]
+    room_pat = PRODUCT.output_files["room_deck_pattern"]
     pdf.body_text(
-        "Includes four decks: Intro_And_Room1.pptx (title, how-to-play, Room 1), "
-        "Room2.pptx, Room3.pptx, and Room4.pptx (Room 4 plus final unlock and credits)."
+        f"Includes four decks: {intro_deck} (title, how-to-play, Room 1), "
+        f"{room_pat.format(n=2)}, {room_pat.format(n=3)}, and "
+        f"{room_pat.format(n=4)} (Room 4 plus final unlock and credits)."
     )
     pdf.body_text("1. Upload only the deck students should see to Google Drive")
     pdf.body_text("2. Open with Google Slides")
@@ -215,7 +240,7 @@ def build_teacher_guide():
         pdf.sub_title(f"Room {room['number']}: {room['name']} — {room['standard_label']}")
         for ch in room["challenges"]:
             pdf.set_font('Helvetica', 'B', 10)
-            pdf.set_text_color(30, 30, 30)
+            pdf.set_text_color(*TEXT_DARK)
             pdf.cell(0, 6, f"Challenge {ch['id']}:", new_x="LMARGIN", new_y="NEXT")
             pdf.set_font('Helvetica', '', 10)
             items = [
@@ -227,7 +252,7 @@ def build_teacher_guide():
 
     # --- Answer Key ---
     pdf.add_page()
-    pdf.section_title("Answer Key", r=59, g=178, b=115)
+    pdf.section_title("Answer Key", *SUCCESS)
 
     pdf.body_text(
         "When a team checks in, ask to see every answer in challenge order. For each row, look up the digit for "
@@ -245,20 +270,20 @@ def build_teacher_guide():
             dk = "  |  ".join(f"{L} -> {d[L]}" for L in "ABCD")
             correct_digit = d[ch["answer"]]
             pdf.set_font('Helvetica', 'B', 11)
-            pdf.set_text_color(30, 30, 30)
+            pdf.set_text_color(*TEXT_DARK)
             line1 = (
                 f"Challenge {ch['id']} ({ch['standard']}): "
                 f"correct letter = {ch['answer']} -> digit {correct_digit} toward room code"
             )
             pdf.cell(0, 7, line1, new_x="LMARGIN", new_y="NEXT")
             pdf.set_font('Helvetica', 'I', 10)
-            pdf.set_text_color(60, 60, 60)
+            pdf.set_text_color(*GRAY_SUB)
             pdf.cell(0, 6, "  Choice-to-digit map (announce the digit for THEIR letter):", new_x="LMARGIN", new_y="NEXT")
             pdf.set_font('Helvetica', '', 10)
-            pdf.set_text_color(50, 50, 50)
+            pdf.set_text_color(*GRAY_LABEL)
             pdf.multi_cell(0, 5, f"  {dk}", new_x="LMARGIN", new_y="NEXT")
             pdf.set_font('Helvetica', '', 10)
-            pdf.set_text_color(80, 80, 80)
+            pdf.set_text_color(*TEXT_MEDIUM)
             pdf.multi_cell(0, 5, f"  Rationale: {ch['explanation']}", new_x="LMARGIN", new_y="NEXT")
             pdf.ln(3)
         pdf.ln(3)
@@ -306,22 +331,22 @@ def build_recording_sheet():
     pdf.add_page()
     pdf.ln(3)
     pdf.set_font('Helvetica', 'B', 22)
-    pdf.set_text_color(43, 58, 75)
+    pdf.set_text_color(*PRIMARY_DARK)
     pdf.cell(0, 10, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.set_font('Helvetica', 'B', 16)
-    pdf.set_text_color(241, 143, 1)
+    pdf.set_text_color(*ACCENT)
     pdf.cell(0, 8, "STUDENT RECORDING SHEET", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(5)
 
     # Name / Date / Team
     pdf.set_font('Helvetica', '', 12)
-    pdf.set_text_color(30, 30, 30)
+    pdf.set_text_color(*TEXT_DARK)
     pdf.cell(60, 8, "Name: ____________________________")
     pdf.cell(60, 8, "Date: ______________")
     pdf.cell(60, 8, "Team: ______________", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
     pdf.set_font('Helvetica', 'I', 10)
-    pdf.set_text_color(80, 80, 80)
+    pdf.set_text_color(*TEXT_MEDIUM)
     pdf.multi_cell(
         0, 5,
         "DIGIT FLOW: Solve every challenge in a room BEFORE meeting the teacher ONCE.\n\n"
@@ -340,14 +365,14 @@ def build_recording_sheet():
 
     for idx, room in enumerate(ROOMS):
         # Room header
-        pdf.set_fill_color(46, 134, 171)
-        pdf.set_text_color(255, 255, 255)
+        pdf.set_fill_color(*PRIMARY)
+        pdf.set_text_color(*WHITE)
         pdf.set_font('Helvetica', 'B', 13)
         pdf.cell(0, 8, f"  {room['icon']}  {room_emojis[idx]}", new_x="LMARGIN", new_y="NEXT", fill=True)
         pdf.ln(2)
 
         # Challenge rows
-        pdf.set_text_color(30, 30, 30)
+        pdf.set_text_color(*TEXT_DARK)
         for ch in room["challenges"]:
             pdf.set_font('Helvetica', 'B', 11)
             pdf.cell(40, 7, f"  Challenge {ch['id']}:")
@@ -358,7 +383,7 @@ def build_recording_sheet():
 
         # Room digit boxes (challenge order echoed in label so teams align digits)
         pdf.set_font('Helvetica', 'B', 12)
-        pdf.set_draw_color(241, 143, 1)
+        pdf.set_draw_color(*ACCENT)
         seq = " -> ".join(c["id"] for c in room["challenges"])
         box_label = (
             f"  ROOM {room['number']} — teacher digits ({seq}):"
@@ -369,13 +394,13 @@ def build_recording_sheet():
 
     # Master code
     pdf.ln(3)
-    pdf.set_fill_color(59, 178, 115)
-    pdf.set_text_color(255, 255, 255)
+    pdf.set_fill_color(*SUCCESS)
+    pdf.set_text_color(*WHITE)
     pdf.set_font('Helvetica', 'B', 14)
     pdf.cell(0, 10, "  MASTER OVERRIDE CODE:   _______ - _______ - _______ - _______", new_x="LMARGIN", new_y="NEXT", fill=True)
     pdf.ln(5)
 
-    pdf.set_text_color(100, 100, 100)
+    pdf.set_text_color(*GRAY_HEADER)
     pdf.set_font('Helvetica', 'I', 10)
     pdf.cell(0, 6, "Did you escape? Circle:    YES  /  NO       How confident are you in your answers?  1  2  3  4  5", new_x="LMARGIN", new_y="NEXT", align='C')
 
@@ -394,20 +419,20 @@ def build_printable_version():
     pdf.add_page()
     pdf.ln(30)
     pdf.set_font('Helvetica', 'B', 32)
-    pdf.set_text_color(43, 58, 75)
+    pdf.set_text_color(*PRIMARY_DARK)
     pdf.cell(0, 15, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(3)
     pdf.set_font('Helvetica', 'B', 18)
-    pdf.set_text_color(46, 134, 171)
+    pdf.set_text_color(*PRIMARY)
     pdf.cell(0, 10, f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(10)
     pdf.set_font('Helvetica', '', 14)
-    pdf.set_text_color(80, 80, 80)
-    pdf.cell(0, 8, "A rogue AI has locked down the school science lab!", new_x="LMARGIN", new_y="NEXT", align='C')
-    pdf.cell(0, 8, "Solve challenges in 4 rooms to collect codes and escape!", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.set_text_color(*TEXT_MEDIUM)
+    for line in PRODUCT.tagline.splitlines():
+        pdf.cell(0, 8, line, new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(15)
     pdf.set_font('Helvetica', 'B', 12)
-    pdf.set_text_color(241, 143, 1)
+    pdf.set_text_color(*ACCENT)
     room_labels = " | ".join([f"{r['icon']} {r['name']}" for r in ROOMS])
     pdf.cell(0, 8, room_labels, new_x="LMARGIN", new_y="NEXT", align='C')
 
@@ -419,14 +444,14 @@ def build_printable_version():
         pdf.add_page()
         pdf.ln(5)
         pdf.set_font('Helvetica', 'B', 24)
-        pdf.set_text_color(43, 58, 75)
+        pdf.set_text_color(*PRIMARY_DARK)
         pdf.cell(0, 12, f"ROOM {room['number']}: {room['name'].upper()}", new_x="LMARGIN", new_y="NEXT", align='C')
         pdf.set_font('Helvetica', 'I', 12)
-        pdf.set_text_color(46, 134, 171)
+        pdf.set_text_color(*PRIMARY)
         pdf.cell(0, 7, room["standard_label"], new_x="LMARGIN", new_y="NEXT", align='C')
         pdf.ln(5)
         pdf.set_font('Helvetica', '', 12)
-        pdf.set_text_color(50, 50, 50)
+        pdf.set_text_color(*GRAY_LABEL)
         pdf.multi_cell(0, 7, room["intro"], new_x="LMARGIN", new_y="NEXT", align='C')
         pdf.ln(10)
 
@@ -435,21 +460,21 @@ def build_printable_version():
             if pdf.get_y() > 200:
                 pdf.add_page()
 
-            pdf.set_draw_color(46, 134, 171)
+            pdf.set_draw_color(*PRIMARY)
             pdf.line(10, pdf.get_y(), 200, pdf.get_y())
             pdf.ln(3)
 
             pdf.set_font('Helvetica', 'B', 14)
-            pdf.set_text_color(43, 58, 75)
+            pdf.set_text_color(*PRIMARY_DARK)
             pdf.cell(0, 8, f"Challenge {ch['id']} ({ch['standard']})", new_x="LMARGIN", new_y="NEXT")
 
             pdf.set_font('Helvetica', 'I', 9)
-            pdf.set_text_color(120, 120, 120)
+            pdf.set_text_color(*GRAY_MUTED)
             pdf.cell(0, 5, f"Practice: {ch['practice']}  |  Crosscutting: {ch['crosscut']}", new_x="LMARGIN", new_y="NEXT")
             pdf.ln(3)
 
             pdf.set_font('Helvetica', '', 12)
-            pdf.set_text_color(30, 30, 30)
+            pdf.set_text_color(*TEXT_DARK)
             pdf.multi_cell(0, 6, ch["question"], new_x="LMARGIN", new_y="NEXT")
             pdf.ln(3)
 
@@ -465,9 +490,9 @@ def build_printable_version():
         if pdf.get_y() > 220:
             pdf.add_page()
         pdf.ln(5)
-        pdf.set_draw_color(241, 143, 1)
-        pdf.set_fill_color(241, 143, 1)
-        pdf.set_text_color(255, 255, 255)
+        pdf.set_draw_color(*ACCENT)
+        pdf.set_fill_color(*ACCENT)
+        pdf.set_text_color(*WHITE)
         pdf.set_font('Helvetica', 'B', 14)
         code_len = len(room["code"])
         pdf.cell(
@@ -479,7 +504,7 @@ def build_printable_version():
         )
         pdf.ln(2)
         pdf.set_font('Helvetica', 'I', 10)
-        pdf.set_text_color(100, 100, 100)
+        pdf.set_text_color(*GRAY_HEADER)
         pdf.multi_cell(
             0, 6,
             "Finish every challenge in this room first. Then ONE check-in: show your circled letters in order ("
@@ -494,27 +519,27 @@ def build_printable_version():
     pdf.add_page()
     pdf.ln(20)
     pdf.set_font('Helvetica', 'B', 26)
-    pdf.set_text_color(59, 178, 115)
+    pdf.set_text_color(*SUCCESS)
     pdf.cell(0, 12, "MASTER OVERRIDE", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.set_font('Helvetica', 'B', 16)
-    pdf.set_text_color(43, 58, 75)
+    pdf.set_text_color(*PRIMARY_DARK)
     pdf.cell(0, 10, "FINAL UNLOCK", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(10)
     pdf.set_font('Helvetica', '', 13)
-    pdf.set_text_color(50, 50, 50)
+    pdf.set_text_color(*GRAY_LABEL)
     pdf.cell(0, 8, "Enter the codes from ALL FOUR rooms to escape the lab!", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(10)
 
     for room in ROOMS:
         pdf.set_font('Helvetica', 'B', 12)
-        pdf.set_text_color(43, 58, 75)
+        pdf.set_text_color(*PRIMARY_DARK)
         code_len = len(room["code"])
         pdf.cell(0, 9, f"Room {room['number']} ({room['name']}):  " + "  ___  " * code_len, new_x="LMARGIN", new_y="NEXT", align='C')
         pdf.ln(2)
 
     pdf.ln(8)
-    pdf.set_fill_color(59, 178, 115)
-    pdf.set_text_color(255, 255, 255)
+    pdf.set_fill_color(*SUCCESS)
+    pdf.set_text_color(*WHITE)
     pdf.set_font('Helvetica', 'B', 14)
     pdf.cell(0, 12, "  MASTER CODE:   _______ - _______ - _______ - _______", new_x="LMARGIN", new_y="NEXT", fill=True, align='C')
 
