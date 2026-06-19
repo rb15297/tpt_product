@@ -1,6 +1,6 @@
 # Spec-Driven TPT Product Workflow Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make every TPT product script data-driven from a single `product_spec.yaml` + `escape_room_content.py`, eliminate hardcoded duplicates, and add a `scaffold_new_product.py` for spinning off `~/tpt_productN/` folders.
 
@@ -24,7 +24,7 @@
 - Create: `tests/__init__.py`
 - Create: `tests/conftest.py`
 
-- [ ] **Step 0.1: Initialize git repo**
+- [x] **Step 0.1: Initialize git repo**
 
 ```bash
 cd /home/ross/tpt_product
@@ -35,7 +35,7 @@ git config user.name  "You"                # only if `git config user.name` is u
 
 Skip the `git config` lines if `git config --global user.email` already prints something.
 
-- [ ] **Step 0.2: Create `.gitignore`**
+- [x] **Step 0.2: Create `.gitignore`**
 
 ```
 output/
@@ -45,7 +45,7 @@ __pycache__/
 .venv/
 ```
 
-- [ ] **Step 0.3: Create `requirements.txt`**
+- [x] **Step 0.3: Create `requirements.txt`**
 
 ```
 python-pptx>=1.0.2
@@ -55,7 +55,7 @@ PyYAML>=6.0.1
 pytest>=8.0.0
 ```
 
-- [ ] **Step 0.4: Install pytest**
+- [x] **Step 0.4: Install pytest**
 
 ```bash
 pip install pytest
@@ -63,12 +63,12 @@ pip install pytest
 
 Expected: pytest installs successfully. Verify with `pytest --version`.
 
-- [ ] **Step 0.5: Create `tests/__init__.py` (empty file)**
+- [x] **Step 0.5: Create `tests/__init__.py` (empty file)**
 
 ```python
 ```
 
-- [ ] **Step 0.6: Create `tests/conftest.py`**
+- [x] **Step 0.6: Create `tests/conftest.py`**
 
 ```python
 """Make the product root importable from tests/."""
@@ -79,7 +79,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 ```
 
-- [ ] **Step 0.7: Commit baseline**
+- [x] **Step 0.7: Commit baseline**
 
 ```bash
 git add .gitignore requirements.txt tests/__init__.py tests/conftest.py \
@@ -97,7 +97,7 @@ git commit -m "chore: baseline existing template + add git/test scaffolding"
 
 The values below are extracted verbatim from the current `escape_room_content.py` and build scripts so nothing changes functionally yet.
 
-- [ ] **Step 1.1: Create `product_spec.yaml`**
+- [x] **Step 1.1: Create `product_spec.yaml`**
 
 ```yaml
 title: "Science Escape Room: 5th Grade NGSS Test Prep Review"
@@ -153,7 +153,7 @@ seo:
   tpt_keywords: ["NGSS", "5th grade science", "escape room", "test prep", "review game"]
 ```
 
-- [ ] **Step 1.2: Verify YAML parses**
+- [x] **Step 1.2: Verify YAML parses**
 
 ```bash
 python3 -c "import yaml; print(list(yaml.safe_load(open('product_spec.yaml')).keys()))"
@@ -161,7 +161,7 @@ python3 -c "import yaml; print(list(yaml.safe_load(open('product_spec.yaml')).ke
 
 Expected: prints a list including `title`, `colors`, `output_files`, `seo`, etc. No exception.
 
-- [ ] **Step 1.3: Commit**
+- [x] **Step 1.3: Commit**
 
 ```bash
 git add product_spec.yaml
@@ -176,7 +176,7 @@ git commit -m "feat: add product_spec.yaml as single source of truth"
 - Create: `product.py`
 - Create: `tests/test_product.py`
 
-- [ ] **Step 2.1: Write failing tests for the loader**
+- [x] **Step 2.1: Write failing tests for the loader**
 
 Create `tests/test_product.py`:
 
@@ -354,7 +354,7 @@ def test_loader_fails_on_missing_output_file_key(tmp_path, monkeypatch):
         import product  # noqa: F401
 ```
 
-- [ ] **Step 2.2: Run tests to verify they fail**
+- [x] **Step 2.2: Run tests to verify they fail**
 
 ```bash
 pytest tests/test_product.py -v
@@ -362,7 +362,7 @@ pytest tests/test_product.py -v
 
 Expected: all 8 tests fail with `ModuleNotFoundError: No module named 'product'` (because we haven't created it yet).
 
-- [ ] **Step 2.3: Implement `product.py`**
+- [x] **Step 2.3: Implement `product.py`**
 
 Create `product.py`:
 
@@ -468,7 +468,7 @@ def _load() -> Product:
 PRODUCT = _load()
 ```
 
-- [ ] **Step 2.4: Run tests to verify they pass**
+- [x] **Step 2.4: Run tests to verify they pass**
 
 ```bash
 pytest tests/test_product.py -v
@@ -476,7 +476,7 @@ pytest tests/test_product.py -v
 
 Expected: all 8 tests PASS.
 
-- [ ] **Step 2.5: Verify importing from real workspace still works**
+- [x] **Step 2.5: Verify importing from real workspace still works**
 
 ```bash
 python3 -c "from product import PRODUCT; print(PRODUCT.title, '|', PRODUCT.master_code)"
@@ -484,7 +484,7 @@ python3 -c "from product import PRODUCT; print(PRODUCT.title, '|', PRODUCT.maste
 
 Expected: prints `Science Escape Room: 5th Grade NGSS Test Prep Review | 4729-538-6105-362`
 
-- [ ] **Step 2.6: Commit**
+- [x] **Step 2.6: Commit**
 
 ```bash
 git add product.py tests/test_product.py
@@ -500,7 +500,7 @@ git commit -m "feat: add product.py facade loader with validation + tests"
 
 Remove constants that now live in `product_spec.yaml`. Keep only `ROOMS` and `TEACHER_NOTES`.
 
-- [ ] **Step 3.1: Edit `escape_room_content.py` — remove lines 1–29**
+- [x] **Step 3.1: Edit `escape_room_content.py` — remove lines 1–29**
 
 Delete the docstring header through the entire `COLORS = {...}` dict (lines 1–29 of current file). The new file should start directly at the `ROOMS = [` declaration with a minimal docstring:
 
@@ -516,7 +516,7 @@ lives in product_spec.yaml.
 
 Leave `ROOMS = [` and everything below it untouched.
 
-- [ ] **Step 3.2: Verify file still imports cleanly**
+- [x] **Step 3.2: Verify file still imports cleanly**
 
 ```bash
 python3 -c "from escape_room_content import ROOMS, TEACHER_NOTES; print(len(ROOMS), 'rooms, master_code from product:', end=' '); from product import PRODUCT; print(PRODUCT.master_code)"
@@ -524,7 +524,7 @@ python3 -c "from escape_room_content import ROOMS, TEACHER_NOTES; print(len(ROOM
 
 Expected: prints `4 rooms, master_code from product: 4729-538-6105-362`
 
-- [ ] **Step 3.3: Run product tests again**
+- [x] **Step 3.3: Run product tests again**
 
 ```bash
 pytest tests/test_product.py -v
@@ -532,7 +532,7 @@ pytest tests/test_product.py -v
 
 Expected: all 8 PASS.
 
-- [ ] **Step 3.4: Verify the deleted symbols are really gone**
+- [x] **Step 3.4: Verify the deleted symbols are really gone**
 
 ```bash
 python3 -c "import escape_room_content as c; assert not hasattr(c, 'PRODUCT_TITLE'); assert not hasattr(c, 'COLORS'); assert not hasattr(c, 'MASTER_CODE'); print('OK: spec symbols removed')"
@@ -540,7 +540,7 @@ python3 -c "import escape_room_content as c; assert not hasattr(c, 'PRODUCT_TITL
 
 Expected: prints `OK: spec symbols removed`.
 
-- [ ] **Step 3.5: Commit**
+- [x] **Step 3.5: Commit**
 
 ```bash
 git add escape_room_content.py
@@ -556,7 +556,7 @@ git commit -m "refactor: remove spec constants from escape_room_content.py (now 
 
 The current file imports `ROOMS, MASTER_CODE` from `escape_room_content` — but we just removed `MASTER_CODE` from there. The build will be broken right now until we fix this.
 
-- [ ] **Step 4.1: Capture a "golden" qa_check stdout for regression check**
+- [x] **Step 4.1: Capture a "golden" qa_check stdout for regression check**
 
 Before changing `qa_check.py`, capture its previous output (we already have the old file in git via Task 0 commit; we can checkout-show it). Save expected output text:
 
@@ -568,7 +568,7 @@ Before changing `qa_check.py`, capture its previous output (we already have the 
 
 (No file action; this is a noting step.)
 
-- [ ] **Step 4.2: Rewrite `qa_check.py`**
+- [x] **Step 4.2: Rewrite `qa_check.py`**
 
 Replace the entire contents of `qa_check.py` with:
 
@@ -671,7 +671,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 4.3: Run `qa_check.py` and confirm clean exit**
+- [x] **Step 4.3: Run `qa_check.py` and confirm clean exit**
 
 ```bash
 python3 qa_check.py
@@ -685,7 +685,7 @@ QA OK — content consistent. Deck slide counts: {'Intro_And_Room1.pptx': 9, 'Ro
 
 Exit code: 0.
 
-- [ ] **Step 4.4: Commit**
+- [x] **Step 4.4: Commit**
 
 ```bash
 git add qa_check.py
@@ -701,7 +701,7 @@ git commit -m "refactor: qa_check.py uses PRODUCT facade"
 
 Strategy: precompute artifact hashes BEFORE the refactor, refactor, regenerate, compare. The decks must be visually identical (text content must match exactly; only mutable metadata like timestamps may differ inside the .pptx zip).
 
-- [ ] **Step 5.1: Build pre-refactor artifacts and snapshot their text content**
+- [x] **Step 5.1: Build pre-refactor artifacts and snapshot their text content**
 
 ```bash
 mkdir -p output
@@ -723,7 +723,7 @@ ls -lh /tmp/pre_*.txt
 
 Expected: four `.txt` files in `/tmp` with extracted slide text. Each non-empty.
 
-- [ ] **Step 5.2: Edit `build_slides.py` — replace `from escape_room_content` import**
+- [x] **Step 5.2: Edit `build_slides.py` — replace `from escape_room_content` import**
 
 In `build_slides.py`, change line 13:
 
@@ -742,7 +742,7 @@ COLORS = PRODUCT.colors
 
 These two aliases let the rest of the file keep using `ROOMS` and `COLORS` without further edits. We will replace the four constant references (`PRODUCT_TITLE`, `PRODUCT_SUBTITLE`, `TAGLINE`, `MASTER_CODE`) in subsequent steps below.
 
-- [ ] **Step 5.3: Replace `PRODUCT_TITLE` usage in title slide**
+- [x] **Step 5.3: Replace `PRODUCT_TITLE` usage in title slide**
 
 In `build_slides.py::build_title_slide`, find:
 
@@ -756,7 +756,7 @@ Replace with:
                  f"{PRODUCT.emoji_prefix} {PRODUCT.title} {PRODUCT.emoji_prefix}",
 ```
 
-- [ ] **Step 5.4: Replace `PRODUCT_SUBTITLE` and `TAGLINE`**
+- [x] **Step 5.4: Replace `PRODUCT_SUBTITLE` and `TAGLINE`**
 
 In `build_slides.py::build_title_slide`, find:
 
@@ -782,7 +782,7 @@ Replace with:
                  PRODUCT.tagline,
 ```
 
-- [ ] **Step 5.5: Replace hardcoded theme-icon row on title slide**
+- [x] **Step 5.5: Replace hardcoded theme-icon row on title slide**
 
 In `build_slides.py::build_title_slide`, find:
 
@@ -796,7 +796,7 @@ Replace with:
     room_text = PRODUCT.theme_icons
 ```
 
-- [ ] **Step 5.6: Replace hardcoded choice colors**
+- [x] **Step 5.6: Replace hardcoded choice colors**
 
 In `build_slides.py::build_challenge_slide`, find:
 
@@ -817,7 +817,7 @@ Replace with:
 
 **Important:** the original 4th color (`C73E1D`) is `accent2` (red), NOT `room4` (blue, `2980B9`). Choice colors and room colors serve different purposes — A/B/C/D being purple/green/orange/red is a deliberate "4 visually distinct answer choices" palette, independent of which room you're in. Do NOT use `PRODUCT.colors[f"room{i+1}"]` for the 4th slot, that would silently change choice D from red to blue on every challenge slide.
 
-- [ ] **Step 5.7: Replace hardcoded room labels on final unlock slide**
+- [x] **Step 5.7: Replace hardcoded room labels on final unlock slide**
 
 In `build_slides.py::build_final_unlock_slide`, find:
 
@@ -835,7 +835,7 @@ Replace with:
     room_cs = [r["color"] for r in ROOMS]
 ```
 
-- [ ] **Step 5.8: Replace `MASTER_CODE` reference**
+- [x] **Step 5.8: Replace `MASTER_CODE` reference**
 
 In `build_slides.py::build_final_unlock_slide`, find:
 
@@ -849,7 +849,7 @@ Replace with:
                  PRODUCT.master_code, font_size=32, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
 ```
 
-- [ ] **Step 5.9: Replace hardcoded escape message in final unlock**
+- [x] **Step 5.9: Replace hardcoded escape message in final unlock**
 
 In `build_slides.py::build_final_unlock_slide`, find:
 
@@ -867,7 +867,7 @@ Replace with:
 
 (Note: the "rogue AI" line stays as a hardcoded narrative because it's a *story* string, not a spec value. If the user wants the narrative to also live in the spec, that's a future iteration — leave it for now.)
 
-- [ ] **Step 5.10: Replace credits slide hardcoded subtitle + standards**
+- [x] **Step 5.10: Replace credits slide hardcoded subtitle + standards**
 
 In `build_slides.py::build_credits_slide`, find:
 
@@ -928,7 +928,7 @@ Replace with:
 
 Note: the original had a stray `5-PS2-1` standard not present anywhere else (looks like a leftover from a prior product). Sourcing from `PRODUCT.standards_list` cleans this up. The copyright lines also collapse from 2 to 1 line — this is a deliberate normalization since the spec has one `copyright_text` field.
 
-- [ ] **Step 5.11: Replace hardcoded output dir**
+- [x] **Step 5.11: Replace hardcoded output dir**
 
 In `build_slides.py::main`, find:
 
@@ -970,7 +970,7 @@ Replace with:
         out_path = PRODUCT.room_deck_path(room["number"])
 ```
 
-- [ ] **Step 5.12: Build post-refactor artifacts and diff against pre-refactor snapshots**
+- [x] **Step 5.12: Build post-refactor artifacts and diff against pre-refactor snapshots**
 
 ```bash
 python3 build_slides.py
@@ -1000,7 +1000,7 @@ Expected diffs (and ONLY these):
 
 If any *other* diff appears, stop and investigate before committing. (Visual-only changes won't show in text diffs, but spot-check the choice-color boxes on one challenge slide remain purple/green/orange/red after the refactor.)
 
-- [ ] **Step 5.13: Run qa_check**
+- [x] **Step 5.13: Run qa_check**
 
 ```bash
 python3 qa_check.py
@@ -1008,7 +1008,7 @@ python3 qa_check.py
 
 Expected: `QA OK — content consistent. Deck slide counts: {...} (total 30 if joined).`
 
-- [ ] **Step 5.14: Commit**
+- [x] **Step 5.14: Commit**
 
 ```bash
 git add build_slides.py
@@ -1024,7 +1024,7 @@ git commit -m "refactor: build_slides.py uses PRODUCT facade (no hardcoded title
 
 Same playbook as Task 5: snapshot pre/post via `pdftotext`, refactor, diff.
 
-- [ ] **Step 6.1: Confirm `pdftotext` is available**
+- [x] **Step 6.1: Confirm `pdftotext` is available**
 
 ```bash
 which pdftotext || (echo "INSTALL: apt-get install -y poppler-utils" && exit 1)
@@ -1032,7 +1032,7 @@ which pdftotext || (echo "INSTALL: apt-get install -y poppler-utils" && exit 1)
 
 If it isn't installed, run `sudo apt-get install -y poppler-utils`.
 
-- [ ] **Step 6.2: Build pre-refactor PDFs and snapshot their text**
+- [x] **Step 6.2: Build pre-refactor PDFs and snapshot their text**
 
 ```bash
 python3 build_pdfs.py
@@ -1043,7 +1043,7 @@ done
 ls -lh /tmp/pdf_pre/
 ```
 
-- [ ] **Step 6.3: Edit imports**
+- [x] **Step 6.3: Edit imports**
 
 In `build_pdfs.py`, change line 10:
 
@@ -1060,7 +1060,7 @@ ROOMS = PRODUCT.rooms
 TEACHER_NOTES = PRODUCT.teacher_notes
 ```
 
-- [ ] **Step 6.4: Add hex-to-rgb-tuple helper**
+- [x] **Step 6.4: Add hex-to-rgb-tuple helper**
 
 In `build_pdfs.py`, immediately after the `sanitize` function (around line 44), add:
 
@@ -1070,7 +1070,7 @@ def hex_to_rgb_tuple(h: str) -> tuple[int, int, int]:
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 ```
 
-- [ ] **Step 6.5: Replace hardcoded title strings in `build_teacher_guide`**
+- [x] **Step 6.5: Replace hardcoded title strings in `build_teacher_guide`**
 
 In `build_pdfs.py::build_teacher_guide`, find:
 
@@ -1124,7 +1124,7 @@ Replace with:
     pdf.cell(0, 6, PRODUCT.copyright_text, new_x="LMARGIN", new_y="NEXT", align='C')
 ```
 
-- [ ] **Step 6.6: Replace hardcoded "5th grade NGSS science" prose in overview**
+- [x] **Step 6.6: Replace hardcoded "5th grade NGSS science" prose in overview**
 
 In `build_pdfs.py::build_teacher_guide`, find:
 
@@ -1138,7 +1138,7 @@ Replace with (use a single concatenated string, not f-string interpolation acros
         f"This escape room reviews all {PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} standards through "
 ```
 
-- [ ] **Step 6.7: Replace hardcoded standards-framework label**
+- [x] **Step 6.7: Replace hardcoded standards-framework label**
 
 In `build_pdfs.py::build_teacher_guide`, find:
 
@@ -1152,7 +1152,7 @@ Replace with:
     pdf.section_title(f"{PRODUCT.standards_framework} Standards Alignment")
 ```
 
-- [ ] **Step 6.8: Replace `MASTER_CODE` reference**
+- [x] **Step 6.8: Replace `MASTER_CODE` reference**
 
 In `build_pdfs.py::build_teacher_guide`, find:
 
@@ -1166,7 +1166,7 @@ Replace with:
     pdf.sub_title(f"Master Code: {PRODUCT.master_code}")
 ```
 
-- [ ] **Step 6.9: Replace hardcoded output path in `build_teacher_guide`**
+- [x] **Step 6.9: Replace hardcoded output path in `build_teacher_guide`**
 
 Find:
 
@@ -1180,7 +1180,7 @@ Replace with:
     out = str(PRODUCT.output_path("teacher_guide"))
 ```
 
-- [ ] **Step 6.10: Same treatment for `build_recording_sheet`**
+- [x] **Step 6.10: Same treatment for `build_recording_sheet`**
 
 In `build_pdfs.py::build_recording_sheet`, find:
 
@@ -1230,7 +1230,7 @@ Replace with:
     out = str(PRODUCT.output_path("recording_sheet"))
 ```
 
-- [ ] **Step 6.11: Same treatment for `build_printable_version`**
+- [x] **Step 6.11: Same treatment for `build_printable_version`**
 
 In `build_pdfs.py::build_printable_version`, find:
 
@@ -1280,7 +1280,7 @@ Replace with:
     out = str(PRODUCT.output_path("printable"))
 ```
 
-- [ ] **Step 6.12: Build post-refactor PDFs and diff**
+- [x] **Step 6.12: Build post-refactor PDFs and diff**
 
 ```bash
 python3 build_pdfs.py
@@ -1295,7 +1295,7 @@ done
 
 Expected diffs: zero, except possibly minor whitespace if the F-string-formatted "5th Grade NGSS Science" produces an extra space — if so, normalize the spec value once and re-run. Investigate any non-trivial content change before committing.
 
-- [ ] **Step 6.13: Commit**
+- [x] **Step 6.13: Commit**
 
 ```bash
 git add build_pdfs.py
@@ -1311,7 +1311,7 @@ git commit -m "refactor: build_pdfs.py uses PRODUCT facade"
 
 The thumbnail builder has its own `COLORS` dict (RGB tuples) and a hardcoded `OUTPUT_DIR`. We'll derive colors from `PRODUCT.colors` (hex strings) via the new `hex_to_rgb_tuple` helper.
 
-- [ ] **Step 7.1: Snapshot pre-refactor thumbnails (visual copy)**
+- [x] **Step 7.1: Snapshot pre-refactor thumbnails (visual copy)**
 
 ```bash
 python3 build_thumbnails.py
@@ -1322,7 +1322,7 @@ ls -lh /tmp/png_pre_visual/
 
 This preserves the originals for side-by-side visual comparison after the refactor. Pixel-identical comparison is not reliable here because PNG output may have non-deterministic metadata even when the pixel content is identical — so the test is visual.
 
-- [ ] **Step 7.2: Read `build_thumbnails.py` to identify all hardcoded strings**
+- [x] **Step 7.2: Read `build_thumbnails.py` to identify all hardcoded strings**
 
 ```bash
 python3 - <<'EOF'
@@ -1342,7 +1342,7 @@ EOF
 
 This produces an inventory of where to edit. Apply the substitutions:
 
-- [ ] **Step 7.3: Replace top-of-file constants**
+- [x] **Step 7.3: Replace top-of-file constants**
 
 Find at the top of `build_thumbnails.py`:
 
@@ -1402,7 +1402,7 @@ COLORS = {
 }
 ```
 
-- [ ] **Step 7.4: Read the rest of `build_thumbnails.py` to identify hardcoded title/grade/room strings**
+- [x] **Step 7.4: Read the rest of `build_thumbnails.py` to identify hardcoded title/grade/room strings**
 
 ```bash
 grep -n "Science Lab\|5th Grade\|NGSS\|Matter\|Life\|Earth\|Space\|Mystery" build_thumbnails.py
@@ -1417,7 +1417,7 @@ For each hit:
 
 Apply each substitution. (The exact lines depend on this file's content — perform the grep, edit each match, then run Step 7.5.)
 
-- [ ] **Step 7.5: Build post-refactor thumbnails and compare visually**
+- [x] **Step 7.5: Build post-refactor thumbnails and compare visually**
 
 ```bash
 python3 build_thumbnails.py
@@ -1429,7 +1429,7 @@ Open one pre-refactor file (e.g. `/tmp/png_pre_visual/TPT_Cover_Square_1200x1200
 
 If a difference appears, identify whether it comes from (a) a hex-to-rgb mismatch (check the `COLORS` mapping in Step 7.3) or (b) a leftover hardcoded string in Step 7.4. Fix and rebuild.
 
-- [ ] **Step 7.6: Commit**
+- [x] **Step 7.6: Commit**
 
 ```bash
 git add build_thumbnails.py
@@ -1444,7 +1444,7 @@ git commit -m "refactor: build_thumbnails.py uses PRODUCT facade for colors/titl
 - Modify: `qa_check.py`
 - Create: `tests/test_qa_hardcoded_scan.py`
 
-- [ ] **Step 8.1: Write failing tests for the scan**
+- [x] **Step 8.1: Write failing tests for the scan**
 
 Create `tests/test_qa_hardcoded_scan.py`:
 
@@ -1558,7 +1558,7 @@ def test_scan_main_returns_nonzero_on_violations(fake_workspace, monkeypatch, ca
     assert "Forbidden Title 12345" in out
 ```
 
-- [ ] **Step 8.2: Run tests to verify they fail**
+- [x] **Step 8.2: Run tests to verify they fail**
 
 ```bash
 pytest tests/test_qa_hardcoded_scan.py -v
@@ -1566,7 +1566,7 @@ pytest tests/test_qa_hardcoded_scan.py -v
 
 Expected: 6 failures, all `ModuleNotFoundError: No module named 'qa_scan'`.
 
-- [ ] **Step 8.3: Create `qa_scan.py` (separate module for the scan logic, kept thin so qa_check.py can import it)**
+- [x] **Step 8.3: Create `qa_scan.py` (separate module for the scan logic, kept thin so qa_check.py can import it)**
 
 Create `qa_scan.py`:
 
@@ -1628,7 +1628,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 8.4: Run tests to verify they pass**
+- [x] **Step 8.4: Run tests to verify they pass**
 
 ```bash
 pytest tests/test_qa_hardcoded_scan.py -v
@@ -1636,7 +1636,7 @@ pytest tests/test_qa_hardcoded_scan.py -v
 
 Expected: all 6 tests PASS.
 
-- [ ] **Step 8.5: Run the scan against the real workspace**
+- [x] **Step 8.5: Run the scan against the real workspace**
 
 ```bash
 python3 qa_scan.py
@@ -1646,7 +1646,7 @@ Expected: `Hardcoded-title scan OK — no literal spec values found in build scr
 
 If it fails, the refactor in Tasks 5–7 missed something. Fix and re-run.
 
-- [ ] **Step 8.6: Wire the scan into `qa_check.py`**
+- [x] **Step 8.6: Wire the scan into `qa_check.py`**
 
 In `qa_check.py`, at the bottom of `main()`, add a call to the scan before the final success print:
 
@@ -1688,7 +1688,7 @@ Replace with:
     return 0
 ```
 
-- [ ] **Step 8.7: Run full qa_check**
+- [x] **Step 8.7: Run full qa_check**
 
 ```bash
 python3 qa_check.py
@@ -1696,7 +1696,7 @@ python3 qa_check.py
 
 Expected: `QA OK — content consistent. Deck slide counts: {...} (total 30 if joined).` and exit code 0.
 
-- [ ] **Step 8.8: Commit**
+- [x] **Step 8.8: Commit**
 
 ```bash
 git add qa_scan.py qa_check.py tests/test_qa_hardcoded_scan.py
@@ -1711,7 +1711,7 @@ git commit -m "feat: hardcoded-title scan in qa_check.py to prevent stale-string
 - Create: `scaffold_new_product.py`
 - Create: `tests/test_scaffold.py`
 
-- [ ] **Step 9.1: Write failing tests**
+- [x] **Step 9.1: Write failing tests**
 
 Create `tests/test_scaffold.py`:
 
@@ -1811,7 +1811,7 @@ def test_scaffold_supports_grade_and_subject_override(fake_home, monkeypatch):
     assert spec["subject"] == "SEL"
 ```
 
-- [ ] **Step 9.2: Run tests to verify they fail**
+- [x] **Step 9.2: Run tests to verify they fail**
 
 ```bash
 pytest tests/test_scaffold.py -v
@@ -1819,7 +1819,7 @@ pytest tests/test_scaffold.py -v
 
 Expected: 7 failures, all `ModuleNotFoundError: No module named 'scaffold_new_product'`.
 
-- [ ] **Step 9.3: Create `scaffold_new_product.py`**
+- [x] **Step 9.3: Create `scaffold_new_product.py`**
 
 ```python
 #!/usr/bin/env python3
@@ -1925,7 +1925,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 9.4: Run tests to verify they pass**
+- [x] **Step 9.4: Run tests to verify they pass**
 
 ```bash
 pytest tests/test_scaffold.py -v
@@ -1933,7 +1933,7 @@ pytest tests/test_scaffold.py -v
 
 Expected: all 7 tests PASS.
 
-- [ ] **Step 9.5: Commit**
+- [x] **Step 9.5: Commit**
 
 ```bash
 git add scaffold_new_product.py tests/test_scaffold.py
@@ -1947,7 +1947,7 @@ git commit -m "feat: add scaffold_new_product.py for creating tpt_productN folde
 **Files:**
 - Create: `README.md`
 
-- [ ] **Step 10.1: Create `README.md`**
+- [x] **Step 10.1: Create `README.md`**
 
 ```markdown
 # TPT Product Template
@@ -2022,7 +2022,7 @@ pytest -v
 ```
 ```
 
-- [ ] **Step 10.2: Commit**
+- [x] **Step 10.2: Commit**
 
 ```bash
 git add README.md
@@ -2035,7 +2035,7 @@ git commit -m "docs: add README with usage + don't-do-this rules"
 
 **Files:** none modified. Verification step only.
 
-- [ ] **Step 11.1: Clean rebuild from scratch**
+- [x] **Step 11.1: Clean rebuild from scratch**
 
 ```bash
 cd /home/ross/tpt_product
@@ -2048,7 +2048,7 @@ python3 qa_check.py
 
 Expected last line: `QA OK — content consistent. Deck slide counts: {...} (total 30 if joined).` and exit code 0.
 
-- [ ] **Step 11.2: Verify all expected outputs exist**
+- [x] **Step 11.2: Verify all expected outputs exist**
 
 ```bash
 python3 - <<'EOF'
@@ -2070,7 +2070,7 @@ EOF
 
 Expected: `MISSING: (none)`.
 
-- [ ] **Step 11.3: Scaffold smoke test (and cleanup)**
+- [x] **Step 11.3: Scaffold smoke test (and cleanup)**
 
 ```bash
 python3 scaffold_new_product.py "Smoke Test Product" --grade "3rd Grade" --subject "Math"
@@ -2087,7 +2087,7 @@ rm -rf "$NEWDIR"
 
 Expected: prints `Smoke Test Product | 3rd Grade | Math`, then folder removed.
 
-- [ ] **Step 11.4: Full pytest run**
+- [x] **Step 11.4: Full pytest run**
 
 ```bash
 cd /home/ross/tpt_product
@@ -2096,7 +2096,7 @@ pytest -v
 
 Expected: all tests PASS (8 from test_product, 6 from test_qa_hardcoded_scan, 7 from test_scaffold = 21 total).
 
-- [ ] **Step 11.5: Tag the completed migration**
+- [x] **Step 11.5: Tag the completed migration**
 
 ```bash
 git tag v1.0-spec-driven

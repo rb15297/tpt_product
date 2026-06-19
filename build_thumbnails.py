@@ -21,7 +21,8 @@ OUTPUT_DIR = str(PRODUCT.output_dir)
 
 # Derive RGB tuples from PRODUCT.colors. The spec uses semantic hex keys;
 # we map them 1:1 to the original tuple constants below. "near_white" has no
-# spec equivalent and stays as a derived neutral.
+# spec equivalent and stays as a derived neutral. "white" comes from
+# spec["colors"]["bg_white"] for parity with build_pdfs.WHITE.
 COLORS = {
     "bg_dark":       hex_to_rgb_tuple(PRODUCT.colors["primary_dark"]),
     "primary":       hex_to_rgb_tuple(PRODUCT.colors["primary"]),
@@ -30,7 +31,7 @@ COLORS = {
     "accent2":       hex_to_rgb_tuple(PRODUCT.colors["accent2"]),
     "success":       hex_to_rgb_tuple(PRODUCT.colors["success"]),
     "purple":        hex_to_rgb_tuple(PRODUCT.colors["room1"]),
-    "white":         (255, 255, 255),
+    "white":         hex_to_rgb_tuple(PRODUCT.colors["bg_white"]),
     "near_white":    (245, 245, 245),
     "dark":          hex_to_rgb_tuple(PRODUCT.colors["text_dark"]),
     "room1":         hex_to_rgb_tuple(PRODUCT.colors["room1"]),
@@ -201,9 +202,10 @@ def build_square_cover():
     font_ngss = get_font(28, bold=True)
     draw_centered_text(draw, f"Aligned to ALL {PRODUCT.grade} {PRODUCT.standards_framework} Standards", 700, font_ngss, COLORS["primary_light"], w)
 
-    # Standards list
+    # Standards list (wide spacing for the 1200-px square layout)
     font_std = get_font(20, bold=False)
-    draw_centered_text(draw, PRODUCT.pe_strip, 745, font_std, COLORS["near_white"], w)
+    pe_square = "  |  ".join(PRODUCT.pe_strip)
+    draw_centered_text(draw, pe_square, 745, font_std, COLORS["near_white"], w)
 
     # "What's Included" section
     inc_y = 810
@@ -284,9 +286,9 @@ def build_wide_preview():
     font_sub = get_font(30, bold=False)
     draw.text((60, 310), f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Test Prep Review", font=font_sub, fill=COLORS["primary_light"])
     
-    # Standards
+    # Standards (tighter separators for the narrower left column of the 1920-px banner)
     font_std = get_font(22, bold=False)
-    pe_wide = "Covers: " + PRODUCT.pe_strip.replace("  |  ", " | ")
+    pe_wide = "Covers: " + " | ".join(PRODUCT.pe_strip)
     draw.text((60, 360), pe_wide, font=font_std, fill=COLORS["near_white"])
 
     # Feature list
@@ -312,7 +314,7 @@ def build_wide_preview():
     font_room_desc = get_font(18, bold=False)
     
     for i, room in enumerate(PRODUCT.rooms):
-        preview_name = f"Room {room['number']}: {room['name'].split()[0]}"
+        preview_name = f"Room {room['number']}: {room['preview_name']}"
         color = COLORS[room["color"]]
         desc = room["blurb"]
         row = i // 2

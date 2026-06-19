@@ -6,8 +6,14 @@ import pytest
 import yaml
 
 
-def _bootstrap_isolated_product(tmp_path: Path, monkeypatch, *, pe_strip: str):
-    """Stage a minimal valid product folder importable as `product`/`qa_check`."""
+def _bootstrap_isolated_product(tmp_path: Path, monkeypatch, *, pe_strip):
+    """Stage a minimal valid product folder importable as `product`/`qa_check`.
+
+    `pe_strip` may be a list of strings (the production schema) or a single
+    string (auto-wrapped into a one-element list so older test call sites that
+    passed a literal placeholder still work)."""
+    if isinstance(pe_strip, str):
+        pe_strip = [pe_strip]
     spec = {
         "title": "T", "subtitle": "S", "short_title": "Sh",
         "tagline": "line1\nline2",
@@ -36,7 +42,8 @@ def _bootstrap_isolated_product(tmp_path: Path, monkeypatch, *, pe_strip: str):
 
     rooms_src = '''
 ROOMS = [
-    {"number": n, "name": f"R{n}", "icon": "X", "color": f"room{n}",
+    {"number": n, "name": f"R{n}", "preview_name": f"P{n}",
+     "icon": "X", "color": f"room{n}",
      "standard_label": "S", "domain_label": "D", "blurb": "b",
      "intro": "intro",
      "challenges": [
@@ -72,9 +79,10 @@ def test_qa_check_passes_with_no_todo(tmp_path, monkeypatch):
 
 
 def test_qa_check_flags_todo_pe_strip(tmp_path, monkeypatch):
+    """A scaffolded product's pe_strip[0] starts with 'TODO:'; qa_check must flag it."""
     _bootstrap_isolated_product(
         tmp_path, monkeypatch,
-        pe_strip="TODO: replace with this product's standards strip",
+        pe_strip=["TODO: replace with this product's standards strip"],
     )
     import qa_check
     hits = qa_check.find_todo_placeholders()
@@ -91,3 +99,19 @@ def test_qa_check_flags_todo_in_room_blurb(tmp_path, monkeypatch):
     import qa_check
     hits = qa_check.find_todo_placeholders()
     assert any("blurb" in h for h in hits), hits
+
+
+def test_qa_check_flags_todo_in_room_preview_name(tmp_path, monkeypatch):
+    """preview_name is the explicit thumbnail-card label; scaffolded products
+    must replace it (was a fragile name.split()[0] derivation before)."""
+    _bootstrap_isolated_product(tmp_path, monkeypatch, pe_strip="5-PS1")
+    spec_path = tmp_path / "escape_room_content.py"
+    spec_path.write_text(spec_path.read_text().replace(
+        '"preview_name": f"P{n}"', '"preview_name": "TODO: preview"'
+    ))
+    import sys
+    for mod in ("product", "escape_room_content", "qa_check"):
+        sys.modules.pop(mod, None)
+    import qa_check
+    hits = qa_check.find_todo_placeholders()
+    assert any("preview_name" in h for h in hits), hits

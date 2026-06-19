@@ -95,14 +95,20 @@ def test_scaffold_supports_grade_and_subject_override(fake_home, monkeypatch):
 
 def test_scaffold_replaces_pe_strip_with_todo(fake_home, monkeypatch):
     """pe_strip carries science NGSS codes by default; scaffold must blank it out
-    so a non-NGSS product can't silently ship with the wrong standards strip."""
+    so a non-NGSS product can't silently ship with the wrong standards strip.
+
+    The spec schema is a list of PE-code strings; scaffold replaces it with a
+    single-element list whose item starts with 'TODO:'."""
     template = fake_home / "tpt_product"
     spec_text = (template / "product_spec.yaml").read_text()
     (template / "product_spec.yaml").write_text(
-        spec_text + 'pe_strip: "5-PS1  |  5-LS1  |  5-LS2"\n'
+        spec_text + 'pe_strip:\n  - "5-PS1"\n  - "5-LS1"\n  - "5-LS2"\n'
     )
     s = _import_scaffold(monkeypatch)
     new_path = s.scaffold(fake_home, "Brand New Title")
     spec = yaml.safe_load((new_path / "product_spec.yaml").read_text())
-    assert spec["pe_strip"].startswith("TODO:"), \
-        f"pe_strip should be TODO-marked, got {spec['pe_strip']!r}"
+    assert isinstance(spec["pe_strip"], list), \
+        f"pe_strip should be a list, got {type(spec['pe_strip']).__name__}"
+    assert spec["pe_strip"], "pe_strip should be non-empty after scaffold"
+    assert spec["pe_strip"][0].startswith("TODO:"), \
+        f"pe_strip[0] should be TODO-marked, got {spec['pe_strip'][0]!r}"

@@ -1,30 +1,42 @@
 #!/usr/bin/env python3
 """Validate escape room content and slide count expectations."""
+import argparse
+from pathlib import Path
+
 from product import PRODUCT
 
 _TODO_SCANNED_TOP_FIELDS = (
     "title", "subtitle", "short_title", "tagline", "grade", "subject",
-    "standards_framework", "theme_icons", "pe_strip",
+    "standards_framework", "theme_icons",
 )
-_TODO_SCANNED_ROOM_FIELDS = ("name", "intro", "blurb", "domain_label", "standard_label")
+_TODO_SCANNED_TOP_LIST_FIELDS = ("pe_strip", "standards_list")
+_TODO_SCANNED_ROOM_FIELDS = ("name", "preview_name", "intro", "blurb", "domain_label", "standard_label")
+
+
+def _has_todo(val) -> bool:
+    return isinstance(val, str) and "TODO:" in val
 
 
 def find_todo_placeholders():
     """Return list of 'field: value' strings that contain a 'TODO:' sentinel.
 
     Scaffolded products start with TODO placeholders in fields that vary per
-    product (e.g. pe_strip). This guard prevents a scaffolded product from
-    silently shipping with leftover placeholder text.
+    product (e.g. pe_strip, per-room names). This guard prevents a scaffolded
+    product from silently shipping with leftover placeholder text.
     """
     hits = []
     for field in _TODO_SCANNED_TOP_FIELDS:
         val = getattr(PRODUCT, field, "")
-        if isinstance(val, str) and "TODO:" in val:
+        if _has_todo(val):
             hits.append(f"PRODUCT.{field}: {val!r}")
+    for field in _TODO_SCANNED_TOP_LIST_FIELDS:
+        for i, item in enumerate(getattr(PRODUCT, field, []) or []):
+            if _has_todo(item):
+                hits.append(f"PRODUCT.{field}[{i}]: {item!r}")
     for room in PRODUCT.rooms:
         for field in _TODO_SCANNED_ROOM_FIELDS:
             val = room.get(field, "")
-            if isinstance(val, str) and "TODO:" in val:
+            if _has_todo(val):
                 hits.append(f"room {room['number']} {field}: {val!r}")
     return hits
 
@@ -49,7 +61,35 @@ def combined_slide_count():
     return sum(deck_slide_counts().values())
 
 
-def main():
+def find_missing_outputs() -> list[str]:
+    """Return paths listed in spec.output_files that are absent on disk.
+
+    Room decks (room_deck_pattern) are expanded for rooms 2..N; intro_deck
+    and all other output_files keys are checked via output_path().
+    """
+    missing = []
+    for key, _fname in PRODUCT.output_files.items():
+        if key == "room_deck_pattern":
+            for room in PRODUCT.rooms[1:]:
+                path = PRODUCT.room_deck_path(room["number"])
+                if not path.exists():
+                    missing.append(str(path))
+            continue
+        path = PRODUCT.output_path(key)
+        if not path.exists():
+            missing.append(str(path))
+    return missing
+
+
+def main(argv: list[str] | None = None):
+    parser = argparse.ArgumentParser(description="Validate escape room product content.")
+    parser.add_argument(
+        "--post-build",
+        action="store_true",
+        help="After a build, also verify every spec.output_files artifact exists on disk.",
+    )
+    args = parser.parse_args(argv)
+
     errors = []
     rooms = PRODUCT.rooms
     for room in rooms:
@@ -121,7 +161,6 @@ def main():
         return 1
 
     from qa_scan import scan_workspace
-    from pathlib import Path
     violations = scan_workspace(Path(__file__).resolve().parent)
     if violations:
         print("QA CHECK FAILED (hardcoded-title scan):")
@@ -129,9 +168,20 @@ def main():
             print(f"  - {v}")
         return 1
 
+    if args.post_build:
+        missing = find_missing_outputs()
+        if missing:
+            print("QA CHECK FAILED (missing output artifacts):")
+            for path in missing:
+                print(f"  - {path}")
+            return 1
+
     decks = deck_slide_counts()
     total = combined_slide_count()
-    print(f"QA OK — content consistent. Deck slide counts: {decks} (total {total} if joined).")
+    msg = f"QA OK — content consistent. Deck slide counts: {decks} (total {total} if joined)."
+    if args.post_build:
+        msg += " All output artifacts present."
+    print(msg)
     return 0
 
 

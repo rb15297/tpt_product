@@ -61,7 +61,7 @@ ACCENT = _rgb("accent")
 SUCCESS = _rgb("success")
 TEXT_DARK = _rgb("text_dark")
 TEXT_MEDIUM = _rgb("text_medium")
-WHITE = (255, 255, 255)
+WHITE = _rgb("bg_white")  # FFFFFF = (255,255,255); spec-derived to match build_thumbnails.COLORS["white"]
 GRAY_HEADER = (100, 100, 100)
 GRAY_FOOTER = (150, 150, 150)
 GRAY_MUTED = (120, 120, 120)
@@ -103,9 +103,8 @@ class EscapeRoomPDF(FPDF):
             args = tuple(args)
         return super().multi_cell(*args, **kwargs)
 
-    def section_title(self, text, r=None, g=None, b=None):
-        if r is None:
-            r, g, b = PRIMARY_DARK
+    def section_title(self, text, color: tuple = PRIMARY_DARK):
+        r, g, b = color
         self.set_font('Helvetica', 'B', 16)
         self.set_text_color(r, g, b)
         self.cell(0, 10, text, new_x="LMARGIN", new_y="NEXT")
@@ -113,9 +112,8 @@ class EscapeRoomPDF(FPDF):
         self.line(10, self.get_y(), 200, self.get_y())
         self.ln(4)
 
-    def sub_title(self, text, r=None, g=None, b=None):
-        if r is None:
-            r, g, b = PRIMARY
+    def sub_title(self, text, color: tuple = PRIMARY):
+        r, g, b = color
         self.set_font('Helvetica', 'B', 13)
         self.set_text_color(r, g, b)
         self.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
@@ -251,7 +249,7 @@ def build_teacher_guide():
 
     # --- Answer Key ---
     pdf.add_page()
-    pdf.section_title("Answer Key", *SUCCESS)
+    pdf.section_title("Answer Key", color=SUCCESS)
 
     pdf.body_text(
         "When a team checks in, ask to see every answer in challenge order. For each row, look up the digit for "

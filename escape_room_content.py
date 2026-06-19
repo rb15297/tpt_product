@@ -8,6 +8,7 @@ ROOMS = [
     {
         "number": 1,
         "name": "Matter Station",
+        "preview_name": "Matter",
         "icon": "🧪",
         "color": "room1",
         "standard_label": "5-PS1 Matter & Its Interactions",
@@ -132,6 +133,7 @@ ROOMS = [
     {
         "number": 2,
         "name": "Life Lab",
+        "preview_name": "Life",
         "icon": "🌿",
         "color": "room2",
         "standard_label": "5-LS Ecosystems & Life Science",
@@ -238,6 +240,7 @@ ROOMS = [
     {
         "number": 3,
         "name": "Earth Observatory",
+        "preview_name": "Earth",
         "icon": "🌍",
         "color": "room3",
         "standard_label": "5-ESS Earth's Systems",
@@ -369,6 +372,7 @@ ROOMS = [
     {
         "number": 4,
         "name": "Space Command",
+        "preview_name": "Space",
         "icon": "🚀",
         "color": "room4",
         "standard_label": "5-ESS1 Space Systems",

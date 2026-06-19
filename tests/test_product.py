@@ -17,7 +17,7 @@ def _write_spec(tmp_path: Path, overrides: dict | None = None) -> Path:
         "subject": "Science",
         "standards_framework": "NGSS",
         "standards_list": ["A", "B"],
-        "pe_strip": "5-PS1 | 5-LS1",
+        "pe_strip": ["5-PS1", "5-LS1"],
         "theme_icons": "X • Y",
         "emoji_prefix": "🔬",
         "colors": {"primary": "111111", "room1": "222222", "room2": "333333",
@@ -48,7 +48,8 @@ def _write_content(tmp_path: Path) -> Path:
     """Write a minimal escape_room_content.py with 2 rooms."""
     src = '''
 ROOMS = [
-    {"number": 1, "name": "R1", "icon": "X", "color": "room1",
+    {"number": 1, "name": "R1 Long", "preview_name": "R1",
+     "icon": "X", "color": "room1",
      "standard_label": "S1", "domain_label": "D1",
      "blurb": "line1\\nline2", "intro": "intro1",
      "challenges": [
@@ -58,7 +59,8 @@ ROOMS = [
           "explanation": "e"}
      ],
      "code": "1"},
-    {"number": 2, "name": "R2", "icon": "Y", "color": "room2",
+    {"number": 2, "name": "R2 Long", "preview_name": "R2",
+     "icon": "Y", "color": "room2",
      "standard_label": "S2", "domain_label": "D2",
      "blurb": "line1\\nline2", "intro": "intro2",
      "challenges": [
@@ -133,13 +135,24 @@ def test_product_room_deck_path_formats_number(isolated_product):
 def test_product_rooms_and_teacher_notes_exposed(isolated_product):
     import product
     assert len(product.PRODUCT.rooms) == 2
-    assert product.PRODUCT.rooms[0]["name"] == "R1"
+    assert product.PRODUCT.rooms[0]["name"] == "R1 Long"
     assert product.PRODUCT.teacher_notes["setup_time"] == "5m"
 
 
-def test_product_loads_pe_strip(isolated_product):
+def test_product_rooms_have_preview_name(isolated_product):
+    """preview_name is an explicit, non-derived label used by build_thumbnails.py
+    (was previously room['name'].split()[0] — product-fragile)."""
     import product
-    assert product.PRODUCT.pe_strip == "5-PS1 | 5-LS1"
+    for room in product.PRODUCT.rooms:
+        assert "preview_name" in room, f"room {room['number']} missing preview_name"
+        assert isinstance(room["preview_name"], str) and room["preview_name"]
+
+
+def test_product_loads_pe_strip(isolated_product):
+    """pe_strip is a list of PE-code strings (joined per-render by build scripts,
+    so separator choice doesn't live in the spec)."""
+    import product
+    assert product.PRODUCT.pe_strip == ["5-PS1", "5-LS1"]
 
 
 def test_product_rooms_have_thumbnail_fields(isolated_product):

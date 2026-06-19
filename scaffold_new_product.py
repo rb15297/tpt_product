@@ -65,7 +65,7 @@ def scaffold(
         spec["grade"] = grade
     if subject is not None:
         spec["subject"] = subject
-    spec["pe_strip"] = "TODO: replace with this product's standards strip (e.g. '5-PS1  |  5-LS1')"
+    spec["pe_strip"] = ["TODO: replace with this product's PE codes (e.g. '5-PS1', '5-LS1')"]
     spec_path.write_text(yaml.safe_dump(spec, sort_keys=False, allow_unicode=True))
 
     return dst

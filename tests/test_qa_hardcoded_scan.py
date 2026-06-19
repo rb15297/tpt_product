@@ -19,7 +19,7 @@ def fake_workspace(tmp_path, monkeypatch):
         subject: "Science"
         standards_framework: "NGSS"
         standards_list: ["x"]
-        pe_strip: "5-PS1 | 5-LS1"
+        pe_strip: ["5-PS1", "5-LS1"]
         theme_icons: "a • b"
         emoji_prefix: "X"
         colors: {primary: "111111"}
