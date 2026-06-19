@@ -12,7 +12,6 @@ ROOMS = [
         "color": "room1",
         "standard_label": "5-PS1 Matter & Its Interactions",
         "domain_label": "Matter",
-        "domain_icon": "PS1",
         "blurb": "Properties, Conservation\nof Mass, Chemical Changes",
         "intro": (
             "Welcome to the MATTER STATION!\n\n"
@@ -137,7 +136,6 @@ ROOMS = [
         "color": "room2",
         "standard_label": "5-LS Ecosystems & Life Science",
         "domain_label": "Ecosystems",
-        "domain_icon": "LS",
         "blurb": "Plant Growth, Food Webs\nMatter Cycling",
         "intro": (
             "Welcome to the LIFE LAB!\n\n"
@@ -244,7 +242,6 @@ ROOMS = [
         "color": "room3",
         "standard_label": "5-ESS Earth's Systems",
         "domain_label": "Earth",
-        "domain_icon": "ESS2",
         "blurb": "Earth's Spheres, Water\nDistribution, Resources",
         "intro": (
             "Welcome to the EARTH OBSERVATORY!\n\n"
@@ -376,7 +373,6 @@ ROOMS = [
         "color": "room4",
         "standard_label": "5-ESS1 Space Systems",
         "domain_label": "Space",
-        "domain_icon": "ESS1",
         "blurb": "Star Brightness, Shadows\nSeasonal Constellations",
         "intro": (
             "Welcome to SPACE COMMAND!\n\n"

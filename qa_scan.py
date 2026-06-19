@@ -12,6 +12,17 @@ ALLOWED_FILES = {"product.py", "escape_room_content.py", "qa_check.py",
 
 
 def _line_contains_needle(line: str, needle: str, *, quoted_only: bool = False) -> bool:
+    """Substring match by default; with quoted_only, require the needle to be a
+    standalone string literal on the line (wrapped in matching quotes).
+
+    Known blind spot: quoted_only=True misses needles embedded inside larger
+    f-strings, e.g. f"{PRODUCT.grade} NGSS Standards" still contains the literal
+    "NGSS" but never adjacent to its own quote character. We accept this trade-off
+    for short generic words like "Science"/"NGSS"/"5th Grade" to avoid false
+    positives on legitimate prose like "Science & Engineering Practice".
+    Long unique values (title, subtitle, output filenames, tagline line 1) use
+    the unquoted substring path and have no such blind spot.
+    """
     if needle not in line:
         return False
     if quoted_only:

@@ -49,7 +49,7 @@ def _write_content(tmp_path: Path) -> Path:
     src = '''
 ROOMS = [
     {"number": 1, "name": "R1", "icon": "X", "color": "room1",
-     "standard_label": "S1", "domain_label": "D1", "domain_icon": "X1",
+     "standard_label": "S1", "domain_label": "D1",
      "blurb": "line1\\nline2", "intro": "intro1",
      "challenges": [
          {"id": "1A", "standard": "s", "practice": "p", "crosscut": "c",
@@ -59,7 +59,7 @@ ROOMS = [
      ],
      "code": "1"},
     {"number": 2, "name": "R2", "icon": "Y", "color": "room2",
-     "standard_label": "S2", "domain_label": "D2", "domain_icon": "X2",
+     "standard_label": "S2", "domain_label": "D2",
      "blurb": "line1\\nline2", "intro": "intro2",
      "challenges": [
          {"id": "2A", "standard": "s", "practice": "p", "crosscut": "c",
@@ -147,7 +147,6 @@ def test_product_rooms_have_thumbnail_fields(isolated_product):
     for room in product.PRODUCT.rooms:
         assert "blurb" in room, f"room {room['number']} missing blurb"
         assert "domain_label" in room, f"room {room['number']} missing domain_label"
-        assert "domain_icon" in room, f"room {room['number']} missing domain_icon"
 
 
 def test_product_is_frozen(isolated_product):

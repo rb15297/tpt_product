@@ -2,6 +2,32 @@
 """Validate escape room content and slide count expectations."""
 from product import PRODUCT
 
+_TODO_SCANNED_TOP_FIELDS = (
+    "title", "subtitle", "short_title", "tagline", "grade", "subject",
+    "standards_framework", "theme_icons", "pe_strip",
+)
+_TODO_SCANNED_ROOM_FIELDS = ("name", "intro", "blurb", "domain_label", "standard_label")
+
+
+def find_todo_placeholders():
+    """Return list of 'field: value' strings that contain a 'TODO:' sentinel.
+
+    Scaffolded products start with TODO placeholders in fields that vary per
+    product (e.g. pe_strip). This guard prevents a scaffolded product from
+    silently shipping with leftover placeholder text.
+    """
+    hits = []
+    for field in _TODO_SCANNED_TOP_FIELDS:
+        val = getattr(PRODUCT, field, "")
+        if isinstance(val, str) and "TODO:" in val:
+            hits.append(f"PRODUCT.{field}: {val!r}")
+    for room in PRODUCT.rooms:
+        for field in _TODO_SCANNED_ROOM_FIELDS:
+            val = room.get(field, "")
+            if isinstance(val, str) and "TODO:" in val:
+                hits.append(f"room {room['number']} {field}: {val!r}")
+    return hits
+
 
 def deck_slide_counts():
     """Slides per .pptx file from build_slides.main() sequential release."""
@@ -85,6 +111,13 @@ def main():
         print("QA CHECK FAILED:")
         for e in errors:
             print(f"  - {e}")
+        return 1
+
+    todo_hits = find_todo_placeholders()
+    if todo_hits:
+        print("QA CHECK FAILED (TODO placeholders present — scaffolded product not yet customized):")
+        for h in todo_hits:
+            print(f"  - {h}")
         return 1
 
     from qa_scan import scan_workspace

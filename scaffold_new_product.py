@@ -65,6 +65,7 @@ def scaffold(
         spec["grade"] = grade
     if subject is not None:
         spec["subject"] = subject
+    spec["pe_strip"] = "TODO: replace with this product's standards strip (e.g. '5-PS1  |  5-LS1')"
     spec_path.write_text(yaml.safe_dump(spec, sort_keys=False, allow_unicode=True))
 
     return dst
@@ -88,12 +89,15 @@ def main() -> int:
     print()
     print("Next steps:")
     print(f"  cd {new_path}")
-    print("  # Edit product_spec.yaml: tagline, theme_icons, colors, standards_list, output_files")
-    print("  # Edit escape_room_content.py: room names, intros, challenges, answers, digits, codes")
+    print("  # Edit product_spec.yaml: pe_strip (TODO placeholder added), tagline, theme_icons,")
+    print("  #                         colors, standards_list, output_files")
+    print("  # Edit escape_room_content.py: room names, intros, challenges, answers, digits,")
+    print("  #                              codes, AND per-room blurb + domain_label (used by")
+    print("  #                              build_thumbnails.py — defaults are science-specific)")
+    print("  python qa_check.py   # will fail until TODO placeholders are replaced")
     print("  python build_slides.py")
     print("  python build_pdfs.py")
     print("  python build_thumbnails.py")
-    print("  python qa_check.py")
     return 0
 
 

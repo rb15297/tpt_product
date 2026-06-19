@@ -5,7 +5,6 @@ Build PDF files for the escape room:
 3. Printable Escape Room version
 """
 from fpdf import FPDF
-import os
 
 from product import PRODUCT
 
@@ -56,7 +55,7 @@ def _rgb(key: str) -> tuple[int, int, int]:
     return hex_to_rgb_tuple(PRODUCT.colors[key])
 
 
-PRIMARY_DARK = _rgb("primary_dark")
+PRIMARY_DARK = _rgb("primary_dark")  # 1B3A4B = (27,58,75); was wrongly hardcoded as (43,58,75) in v1.0
 PRIMARY = _rgb("primary")
 ACCENT = _rgb("accent")
 SUCCESS = _rgb("success")

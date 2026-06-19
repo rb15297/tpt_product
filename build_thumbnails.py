@@ -7,9 +7,8 @@ Creates:
 Design approach: Bold color blocking + strong typography + geometric accents.
 This matches what top-selling TPT products use.
 """
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 import os
-import math
 
 from product import PRODUCT
 
@@ -125,29 +124,6 @@ def draw_science_decorations(draw, w, h, alpha_img=None):
             alpha_img.paste(Image.alpha_composite(Image.new('RGBA', alpha_img.size, (0,0,0,0)), overlay), (0, 0), overlay)
         else:
             draw.ellipse([pos[0]-r, pos[1]-r, pos[0]+r, pos[1]+r], fill=color[:3])
-
-
-def draw_room_icons_row(draw, y, w, icon_size=60):
-    """Draw the 4 room color icons in a row."""
-    room_data = [
-        (COLORS["room1"], "PS1"),
-        (COLORS["room2"], "LS"),
-        (COLORS["room3"], "ESS"),
-        (COLORS["room4"], "ESS1"),
-    ]
-    total_width = len(room_data) * (icon_size + 20) - 20
-    start_x = (w - total_width) // 2
-    
-    font_small = get_font(18, bold=True)
-    for i, (color, label) in enumerate(room_data):
-        x = start_x + i * (icon_size + 20)
-        draw_rounded_rect(draw, [x, y, x + icon_size, y + icon_size], 10, color)
-        # Center label in box
-        bbox = draw.textbbox((0, 0), label, font=font_small)
-        tw = bbox[2] - bbox[0]
-        th = bbox[3] - bbox[1]
-        draw.text((x + (icon_size - tw) // 2, y + (icon_size - th) // 2), label, 
-                  font=font_small, fill=COLORS["white"])
 
 
 def build_square_cover():
@@ -350,7 +326,7 @@ def build_wide_preview():
         draw.text((cx + 15, cy + 15), preview_name, font=font_room, fill=COLORS["white"])
         lines = desc.split('\n')
         for j, line in enumerate(lines):
-            draw.text((cx + 15, cy + 55 + j * 28), line, font=font_room_desc, fill=(*COLORS["white"][:3],))
+            draw.text((cx + 15, cy + 55 + j * 28), line, font=font_room_desc, fill=COLORS["white"])
 
     # "TEST PREP" large watermark in right area
     font_watermark = get_font(48, bold=True)
