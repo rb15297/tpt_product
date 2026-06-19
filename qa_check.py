@@ -86,6 +86,16 @@ def main():
         for e in errors:
             print(f"  - {e}")
         return 1
+
+    from qa_scan import scan_workspace
+    from pathlib import Path
+    violations = scan_workspace(Path(__file__).resolve().parent)
+    if violations:
+        print("QA CHECK FAILED (hardcoded-title scan):")
+        for v in violations:
+            print(f"  - {v}")
+        return 1
+
     decks = deck_slide_counts()
     total = combined_slide_count()
     print(f"QA OK — content consistent. Deck slide counts: {decks} (total {total} if joined).")

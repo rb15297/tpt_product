@@ -40,7 +40,7 @@ COLORS = {
     "room4":         hex_to_rgb_tuple(PRODUCT.colors["room4"]),
 }
 
-# Two-line title derived from subtitle (e.g. "The Science Lab Lockdown" → "THE SCIENCE" / "LAB LOCKDOWN")
+# Two-line title derived from PRODUCT.subtitle: split words in half, uppercase top/bottom halves.
 _title_words = PRODUCT.subtitle.upper().split()
 _mid = len(_title_words) // 2 or 1
 TITLE_TOP = " ".join(_title_words[:_mid])
