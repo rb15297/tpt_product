@@ -1,0 +1,171 @@
+"""Tests for the product.py facade loader."""
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+
+
+def _write_spec(tmp_path: Path, overrides: dict | None = None) -> Path:
+    """Build a minimal valid spec at tmp_path/product_spec.yaml, with overrides applied."""
+    base = {
+        "title": "Test Title",
+        "subtitle": "Test Subtitle",
+        "short_title": "Test Short",
+        "tagline": "line1\nline2",
+        "grade": "5th Grade",
+        "subject": "Science",
+        "standards_framework": "NGSS",
+        "standards_list": ["A", "B"],
+        "theme_icons": "X • Y",
+        "emoji_prefix": "🔬",
+        "colors": {"primary": "111111", "room1": "222222", "room2": "333333",
+                   "room3": "444444", "room4": "555555"},
+        "output_dir": "output",
+        "output_files": {
+            "intro_deck": "Intro.pptx",
+            "room_deck_pattern": "Room{n}.pptx",
+            "teacher_guide": "Teacher.pdf",
+            "recording_sheet": "Student.pdf",
+            "printable": "Print.pdf",
+            "thumbnail_square": "Sq.png",
+            "thumbnail_preview": "Wide.png",
+            "thumbnail_small": "Small.png",
+        },
+        "copyright_year": 2026,
+        "copyright_text": "© 2026",
+        "seo": {"tpt_title": "T", "tpt_keywords": ["k1"]},
+    }
+    if overrides:
+        base.update(overrides)
+    spec_path = tmp_path / "product_spec.yaml"
+    spec_path.write_text(yaml.safe_dump(base))
+    return spec_path
+
+
+def _write_content(tmp_path: Path) -> Path:
+    """Write a minimal escape_room_content.py with 2 rooms."""
+    src = '''
+ROOMS = [
+    {"number": 1, "name": "R1", "icon": "X", "color": "room1",
+     "standard_label": "S1", "intro": "intro1",
+     "challenges": [
+         {"id": "1A", "standard": "s", "practice": "p", "crosscut": "c",
+          "question": "q?", "choices": ["A","B","C","D"], "answer": "A",
+          "answer_idx": 0, "digits": {"A":"1","B":"2","C":"3","D":"4"},
+          "explanation": "e"}
+     ],
+     "code": "1"},
+    {"number": 2, "name": "R2", "icon": "Y", "color": "room2",
+     "standard_label": "S2", "intro": "intro2",
+     "challenges": [
+         {"id": "2A", "standard": "s", "practice": "p", "crosscut": "c",
+          "question": "q?", "choices": ["A","B","C","D"], "answer": "B",
+          "answer_idx": 1, "digits": {"A":"5","B":"6","C":"7","D":"8"},
+          "explanation": "e"}
+     ],
+     "code": "6"},
+]
+
+TEACHER_NOTES = {"setup_time": "5m", "activity_time": "30m",
+                 "grouping": "pairs", "materials_digital": [],
+                 "materials_print": [],
+                 "differentiation": {"struggling": [], "advanced": []}}
+'''
+    path = tmp_path / "escape_room_content.py"
+    path.write_text(src)
+    return path
+
+
+@pytest.fixture
+def isolated_product(tmp_path, monkeypatch):
+    """Set up an isolated product folder with spec + content, importable as `product`."""
+    _write_spec(tmp_path)
+    _write_content(tmp_path)
+    # Copy real product.py into the isolated folder
+    real_product = Path(__file__).resolve().parents[1] / "product.py"
+    shutil.copy(real_product, tmp_path / "product.py")
+
+    monkeypatch.syspath_prepend(str(tmp_path))
+    # Drop any cached import from prior tests
+    import sys
+    for mod in ("product", "escape_room_content"):
+        sys.modules.pop(mod, None)
+    yield tmp_path
+    for mod in ("product", "escape_room_content"):
+        sys.modules.pop(mod, None)
+
+
+def test_product_loads_all_fields(isolated_product):
+    import product
+    p = product.PRODUCT
+    assert p.title == "Test Title"
+    assert p.subtitle == "Test Subtitle"
+    assert p.short_title == "Test Short"
+    assert p.grade == "5th Grade"
+    assert p.subject == "Science"
+    assert p.colors["primary"] == "111111"
+    assert p.standards_list == ["A", "B"]
+    assert p.copyright_year == 2026
+
+
+def test_product_master_code_computed_from_rooms(isolated_product):
+    import product
+    assert product.PRODUCT.master_code == "1-6"
+
+
+def test_product_output_path_resolves(isolated_product):
+    import product
+    p = product.PRODUCT.output_path("teacher_guide")
+    assert p.name == "Teacher.pdf"
+    assert p.parent.name == "output"
+
+
+def test_product_room_deck_path_formats_number(isolated_product):
+    import product
+    p = product.PRODUCT.room_deck_path(3)
+    assert p.name == "Room3.pptx"
+
+
+def test_product_rooms_and_teacher_notes_exposed(isolated_product):
+    import product
+    assert len(product.PRODUCT.rooms) == 2
+    assert product.PRODUCT.rooms[0]["name"] == "R1"
+    assert product.PRODUCT.teacher_notes["setup_time"] == "5m"
+
+
+def test_product_is_frozen(isolated_product):
+    import product
+    with pytest.raises(Exception):  # FrozenInstanceError or AttributeError
+        product.PRODUCT.title = "mutated"
+
+
+def test_loader_fails_on_missing_top_level_field(tmp_path, monkeypatch):
+    spec = {"title": "x"}  # almost everything missing
+    (tmp_path / "product_spec.yaml").write_text(yaml.safe_dump(spec))
+    _write_content(tmp_path)
+    real_product = Path(__file__).resolve().parents[1] / "product.py"
+    shutil.copy(real_product, tmp_path / "product.py")
+
+    monkeypatch.syspath_prepend(str(tmp_path))
+    import sys
+    for mod in ("product", "escape_room_content"):
+        sys.modules.pop(mod, None)
+
+    with pytest.raises(ValueError, match="missing required fields"):
+        import product  # noqa: F401
+
+
+def test_loader_fails_on_missing_output_file_key(tmp_path, monkeypatch):
+    _write_spec(tmp_path, overrides={"output_files": {"intro_deck": "x.pptx"}})
+    _write_content(tmp_path)
+    real_product = Path(__file__).resolve().parents[1] / "product.py"
+    shutil.copy(real_product, tmp_path / "product.py")
+
+    monkeypatch.syspath_prepend(str(tmp_path))
+    import sys
+    for mod in ("product", "escape_room_content"):
+        sys.modules.pop(mod, None)
+
+    with pytest.raises(ValueError, match="output_files missing"):
+        import product  # noqa: F401
