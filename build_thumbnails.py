@@ -11,25 +11,40 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import os
 import math
 
-OUTPUT_DIR = os.path.expanduser("~/tpt_product/output")
+from product import PRODUCT
 
-# Color palette
+
+def hex_to_rgb_tuple(h: str) -> tuple[int, int, int]:
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+OUTPUT_DIR = str(PRODUCT.output_dir)
+
+# Derive RGB tuples from PRODUCT.colors. The spec uses semantic hex keys;
+# we map them 1:1 to the original tuple constants below. "near_white" has no
+# spec equivalent and stays as a derived neutral.
 COLORS = {
-    "bg_dark": (27, 58, 75),       # Dark teal
-    "primary": (46, 134, 171),      # Teal blue
-    "primary_light": (163, 213, 255), # Light blue
-    "accent": (241, 143, 1),        # Orange
-    "accent2": (199, 62, 29),       # Red-orange
-    "success": (59, 178, 115),      # Green
-    "purple": (108, 99, 255),       # Purple
-    "white": (255, 255, 255),
-    "near_white": (245, 245, 245),
-    "dark": (26, 26, 46),
-    "room1": (108, 99, 255),        # Purple - Matter
-    "room2": (46, 204, 113),        # Green - Life
-    "room3": (230, 126, 34),        # Orange - Earth
-    "room4": (41, 128, 185),        # Blue - Space
+    "bg_dark":       hex_to_rgb_tuple(PRODUCT.colors["primary_dark"]),
+    "primary":       hex_to_rgb_tuple(PRODUCT.colors["primary"]),
+    "primary_light": hex_to_rgb_tuple(PRODUCT.colors["primary_light"]),
+    "accent":        hex_to_rgb_tuple(PRODUCT.colors["accent"]),
+    "accent2":       hex_to_rgb_tuple(PRODUCT.colors["accent2"]),
+    "success":       hex_to_rgb_tuple(PRODUCT.colors["success"]),
+    "purple":        hex_to_rgb_tuple(PRODUCT.colors["room1"]),
+    "white":         (255, 255, 255),
+    "near_white":    (245, 245, 245),
+    "dark":          hex_to_rgb_tuple(PRODUCT.colors["text_dark"]),
+    "room1":         hex_to_rgb_tuple(PRODUCT.colors["room1"]),
+    "room2":         hex_to_rgb_tuple(PRODUCT.colors["room2"]),
+    "room3":         hex_to_rgb_tuple(PRODUCT.colors["room3"]),
+    "room4":         hex_to_rgb_tuple(PRODUCT.colors["room4"]),
 }
+
+# Two-line title derived from subtitle (e.g. "The Science Lab Lockdown" → "THE SCIENCE" / "LAB LOCKDOWN")
+_title_words = PRODUCT.subtitle.upper().split()
+_mid = len(_title_words) // 2 or 1
+TITLE_TOP = " ".join(_title_words[:_mid])
+TITLE_BOTTOM = " ".join(_title_words[_mid:])
 
 
 def get_font(size, bold=False):
@@ -166,12 +181,12 @@ def build_square_cover():
     
     font_title1 = get_font(52, bold=True)
     font_title2 = get_font(44, bold=True)
-    draw_centered_text(draw, "THE SCIENCE", title_y + 25, font_title1, COLORS["white"], w)
-    draw_centered_text(draw, "LAB LOCKDOWN", title_y + 90, font_title1, COLORS["white"], w)
+    draw_centered_text(draw, TITLE_TOP, title_y + 25, font_title1, COLORS["white"], w)
+    draw_centered_text(draw, TITLE_BOTTOM, title_y + 90, font_title1, COLORS["white"], w)
     
     # Subtitle in title block
     font_sub = get_font(26, bold=False)
-    draw_centered_text(draw, "5th Grade NGSS Test Prep Review", title_y + 165, font_sub, COLORS["near_white"], w)
+    draw_centered_text(draw, f"{PRODUCT.grade} {PRODUCT.standards_framework} Test Prep Review", title_y + 165, font_sub, COLORS["near_white"], w)
 
     # Science domains strip
     strip_y = 490
@@ -210,7 +225,7 @@ def build_square_cover():
 
     # "Aligned to NGSS Standards" text
     font_ngss = get_font(28, bold=True)
-    draw_centered_text(draw, "Aligned to ALL 5th Grade NGSS Standards", 700, font_ngss, COLORS["primary_light"], w)
+    draw_centered_text(draw, f"Aligned to ALL {PRODUCT.grade} {PRODUCT.standards_framework} Standards", 700, font_ngss, COLORS["primary_light"], w)
 
     # Standards list
     font_std = get_font(20, bold=False)
@@ -241,7 +256,7 @@ def build_square_cover():
     grade_y = h - 100
     draw_rounded_rect(draw, [40, grade_y, 250, grade_y + 70], 12, COLORS["accent"])
     font_grade = get_font(36, bold=True)
-    draw.text((60, grade_y + 12), "5th Grade", font=font_grade, fill=COLORS["white"])
+    draw.text((60, grade_y + 12), PRODUCT.grade, font=font_grade, fill=COLORS["white"])
 
     # "Test Prep" badge (bottom right)
     draw_rounded_rect(draw, [w - 310, grade_y, w - 40, grade_y + 70], 12, COLORS["success"])
@@ -251,7 +266,7 @@ def build_square_cover():
     # Bottom accent bar
     draw.rectangle([0, h - 12, w, h], fill=COLORS["accent"])
 
-    out = os.path.join(OUTPUT_DIR, "TPT_Cover_Square_1200x1200.png")
+    out = str(PRODUCT.output_path("thumbnail_square"))
     img.save(out, quality=95)
     print(f"Saved: {out}")
     return img
@@ -283,17 +298,17 @@ def build_wide_preview():
     # Grade badge next to it
     draw_rounded_rect(draw, [400, 50, 600, 105], 10, COLORS["success"])
     font_grade = get_font(28, bold=True)
-    draw.text((420, 60), "5th Grade", font=font_grade, fill=COLORS["white"])
+    draw.text((420, 60), PRODUCT.grade, font=font_grade, fill=COLORS["white"])
 
     # Main title
     font_title = get_font(64, bold=True)
     font_title2 = get_font(58, bold=True)
-    draw.text((60, 140), "THE SCIENCE", font=font_title, fill=COLORS["white"])
-    draw.text((60, 215), "LAB LOCKDOWN", font=font_title, fill=COLORS["accent"])
+    draw.text((60, 140), TITLE_TOP, font=font_title, fill=COLORS["white"])
+    draw.text((60, 215), TITLE_BOTTOM, font=font_title, fill=COLORS["accent"])
 
     # Subtitle
     font_sub = get_font(30, bold=False)
-    draw.text((60, 310), "5th Grade NGSS Science Test Prep Review", font=font_sub, fill=COLORS["primary_light"])
+    draw.text((60, 310), f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Test Prep Review", font=font_sub, fill=COLORS["primary_light"])
     
     # Standards
     font_std = get_font(22, bold=False)
@@ -372,7 +387,7 @@ def build_wide_preview():
     draw.text((60, h - 70), "DIGITAL + PRINTABLE  |  45-60 MIN ACTIVITY  |  NO PREP", 
               font=font_bottom, fill=COLORS["primary_light"])
 
-    out = os.path.join(OUTPUT_DIR, "TPT_Preview_Wide_1920x1080.png")
+    out = str(PRODUCT.output_path("thumbnail_preview"))
     img.save(out, quality=95)
     print(f"Saved: {out}")
     return img
@@ -383,7 +398,7 @@ def build_thumbnail_small():
     # Resize the square cover
     cover = build_square_cover()
     thumb = cover.resize((600, 600), Image.LANCZOS)
-    out = os.path.join(OUTPUT_DIR, "TPT_Thumbnail_600x600.png")
+    out = str(PRODUCT.output_path("thumbnail_small"))
     thumb.save(out, quality=95)
     print(f"Saved: {out}")
 
