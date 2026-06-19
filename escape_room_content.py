@@ -1,32 +1,8 @@
 """
-Content data for the 5th Grade NGSS Science Escape Room.
-All questions, answers, codes, and room descriptions.
+Escape room content: room definitions, challenges, answers, digits, codes,
+plus teacher notes. Top-level product metadata (title, colors, filenames)
+lives in product_spec.yaml.
 """
-
-PRODUCT_TITLE = "Science Escape Room: 5th Grade NGSS Test Prep Review"
-PRODUCT_SUBTITLE = "The Science Lab Lockdown"
-TAGLINE = "A rogue AI has locked down the school science lab!\nUse your science knowledge to solve challenges and escape!"
-
-# Master unlock: all four room codes in order (hyphen-separated for readability)
-MASTER_CODE = "4729-538-6105-362"
-
-# Color scheme
-COLORS = {
-    "primary_dark": "1B3A4B",    # Dark teal
-    "primary": "2E86AB",          # Teal blue
-    "primary_light": "A3D5FF",    # Light blue
-    "accent": "F18F01",           # Orange
-    "accent2": "C73E1D",          # Red-orange
-    "success": "3BB273",          # Green
-    "bg_light": "F5F5F5",         # Light gray
-    "bg_white": "FFFFFF",
-    "text_dark": "1A1A2E",        # Near black
-    "text_medium": "4A4A4A",      # Medium gray
-    "room1": "6C63FF",            # Purple (Matter)
-    "room2": "2ECC71",            # Green (Life)
-    "room3": "E67E22",            # Orange (Earth)
-    "room4": "2980B9",            # Blue (Space)
-}
 
 ROOMS = [
     {
