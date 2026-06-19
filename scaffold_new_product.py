@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""
+Scaffold a new TPT product folder by copying the template at ~/tpt_product/
+to ~/tpt_productN/ (next available N), then overwriting title-related fields
+in product_spec.yaml with the new title.
+
+Usage:
+    python scaffold_new_product.py "The Resilience Vault" [--slug resilience-vault]
+                                                          [--grade "4th Grade"]
+                                                          [--subject "SEL"]
+"""
+import argparse
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import yaml
+
+TEMPLATE_NAME = "tpt_product"
+SIBLING_PATTERN = re.compile(r"^tpt_product(\d+)$")
+IGNORE_PATTERNS = shutil.ignore_patterns(
+    "output", "__pycache__", ".git", "docs", ".pytest_cache"
+)
+
+
+def pick_next_number(home: Path) -> int:
+    """Return next available N for tpt_productN, given existing siblings."""
+    used = []
+    for entry in home.iterdir():
+        if not entry.is_dir():
+            continue
+        m = SIBLING_PATTERN.match(entry.name)
+        if m:
+            used.append(int(m.group(1)))
+    if not used:
+        return 2  # tpt_product (template) exists, next is 2
+    return max(used) + 1
+
+
+def scaffold(
+    home: Path,
+    title: str,
+    slug: str | None = None,
+    grade: str | None = None,
+    subject: str | None = None,
+) -> Path:
+    template = home / TEMPLATE_NAME
+    if not template.is_dir():
+        raise FileNotFoundError(f"Template not found: {template}")
+
+    n = pick_next_number(home)
+    dst = home / f"tpt_product{n}"
+    if dst.exists():
+        raise FileExistsError(f"Target already exists: {dst}")
+
+    shutil.copytree(template, dst, ignore=IGNORE_PATTERNS)
+
+    spec_path = dst / "product_spec.yaml"
+    spec = yaml.safe_load(spec_path.read_text())
+    spec["title"] = title
+    spec["subtitle"] = title
+    spec["short_title"] = title
+    if grade is not None:
+        spec["grade"] = grade
+    if subject is not None:
+        spec["subject"] = subject
+    spec_path.write_text(yaml.safe_dump(spec, sort_keys=False, allow_unicode=True))
+
+    return dst
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Scaffold a new TPT product folder from the template."
+    )
+    parser.add_argument("title", help="New product title (also used for subtitle/short_title initially)")
+    parser.add_argument("--slug", default=None, help="(reserved for future use)")
+    parser.add_argument("--grade", default=None, help="Override grade (e.g. \"4th Grade\")")
+    parser.add_argument("--subject", default=None, help="Override subject (e.g. \"SEL\")")
+    parser.add_argument("--home", default=None, help="Override home directory (for testing)")
+    args = parser.parse_args()
+
+    home = Path(args.home).expanduser() if args.home else Path.home()
+    new_path = scaffold(home, args.title, slug=args.slug, grade=args.grade, subject=args.subject)
+
+    print(f"✓ Created {new_path}")
+    print()
+    print("Next steps:")
+    print(f"  cd {new_path}")
+    print("  # Edit product_spec.yaml: tagline, theme_icons, colors, standards_list, output_files")
+    print("  # Edit escape_room_content.py: room names, intros, challenges, answers, digits, codes")
+    print("  python build_slides.py")
+    print("  python build_pdfs.py")
+    print("  python build_thumbnails.py")
+    print("  python qa_check.py")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
