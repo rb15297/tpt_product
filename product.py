@@ -15,7 +15,7 @@ _SPEC_PATH = PRODUCT_ROOT / "product_spec.yaml"
 
 _REQUIRED_TOP_LEVEL = [
     "title", "subtitle", "short_title", "tagline", "grade", "subject",
-    "standards_framework", "standards_list", "theme_icons", "emoji_prefix",
+    "standards_framework", "standards_list", "pe_strip", "theme_icons", "emoji_prefix",
     "colors", "output_dir", "output_files", "copyright_year",
     "copyright_text", "seo",
 ]
@@ -36,6 +36,7 @@ class Product:
     subject: str
     standards_framework: str
     standards_list: list
+    pe_strip: str
     theme_icons: str
     emoji_prefix: str
     colors: dict
@@ -82,6 +83,7 @@ def _load() -> Product:
         subject=spec["subject"],
         standards_framework=spec["standards_framework"],
         standards_list=list(spec["standards_list"]),
+        pe_strip=spec["pe_strip"],
         theme_icons=spec["theme_icons"],
         emoji_prefix=spec["emoji_prefix"],
         colors=dict(spec["colors"]),

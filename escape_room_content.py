@@ -11,6 +11,9 @@ ROOMS = [
         "icon": "🧪",
         "color": "room1",
         "standard_label": "5-PS1 Matter & Its Interactions",
+        "domain_label": "Matter",
+        "domain_icon": "PS1",
+        "blurb": "Properties, Conservation\nof Mass, Chemical Changes",
         "intro": (
             "Welcome to the MATTER STATION!\n\n"
             "The rogue AI has scrambled all the chemistry experiments. "
@@ -133,6 +136,9 @@ ROOMS = [
         "icon": "🌿",
         "color": "room2",
         "standard_label": "5-LS Ecosystems & Life Science",
+        "domain_label": "Ecosystems",
+        "domain_icon": "LS",
+        "blurb": "Plant Growth, Food Webs\nMatter Cycling",
         "intro": (
             "Welcome to the LIFE LAB!\n\n"
             "The AI has disrupted all the ecosystem models and plant "
@@ -237,6 +243,9 @@ ROOMS = [
         "icon": "🌍",
         "color": "room3",
         "standard_label": "5-ESS Earth's Systems",
+        "domain_label": "Earth",
+        "domain_icon": "ESS2",
+        "blurb": "Earth's Spheres, Water\nDistribution, Resources",
         "intro": (
             "Welcome to the EARTH OBSERVATORY!\n\n"
             "The AI has mixed up all the Earth science data — water "
@@ -366,6 +375,9 @@ ROOMS = [
         "icon": "🚀",
         "color": "room4",
         "standard_label": "5-ESS1 Space Systems",
+        "domain_label": "Space",
+        "domain_icon": "ESS1",
+        "blurb": "Star Brightness, Shadows\nSeasonal Constellations",
         "intro": (
             "Welcome to SPACE COMMAND!\n\n"
             "The AI has scrambled the star charts and observatory data. "

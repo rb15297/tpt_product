@@ -17,6 +17,7 @@ def _write_spec(tmp_path: Path, overrides: dict | None = None) -> Path:
         "subject": "Science",
         "standards_framework": "NGSS",
         "standards_list": ["A", "B"],
+        "pe_strip": "5-PS1 | 5-LS1",
         "theme_icons": "X • Y",
         "emoji_prefix": "🔬",
         "colors": {"primary": "111111", "room1": "222222", "room2": "333333",
@@ -48,7 +49,8 @@ def _write_content(tmp_path: Path) -> Path:
     src = '''
 ROOMS = [
     {"number": 1, "name": "R1", "icon": "X", "color": "room1",
-     "standard_label": "S1", "intro": "intro1",
+     "standard_label": "S1", "domain_label": "D1", "domain_icon": "X1",
+     "blurb": "line1\\nline2", "intro": "intro1",
      "challenges": [
          {"id": "1A", "standard": "s", "practice": "p", "crosscut": "c",
           "question": "q?", "choices": ["A","B","C","D"], "answer": "A",
@@ -57,7 +59,8 @@ ROOMS = [
      ],
      "code": "1"},
     {"number": 2, "name": "R2", "icon": "Y", "color": "room2",
-     "standard_label": "S2", "intro": "intro2",
+     "standard_label": "S2", "domain_label": "D2", "domain_icon": "X2",
+     "blurb": "line1\\nline2", "intro": "intro2",
      "challenges": [
          {"id": "2A", "standard": "s", "practice": "p", "crosscut": "c",
           "question": "q?", "choices": ["A","B","C","D"], "answer": "B",
@@ -132,6 +135,19 @@ def test_product_rooms_and_teacher_notes_exposed(isolated_product):
     assert len(product.PRODUCT.rooms) == 2
     assert product.PRODUCT.rooms[0]["name"] == "R1"
     assert product.PRODUCT.teacher_notes["setup_time"] == "5m"
+
+
+def test_product_loads_pe_strip(isolated_product):
+    import product
+    assert product.PRODUCT.pe_strip == "5-PS1 | 5-LS1"
+
+
+def test_product_rooms_have_thumbnail_fields(isolated_product):
+    import product
+    for room in product.PRODUCT.rooms:
+        assert "blurb" in room, f"room {room['number']} missing blurb"
+        assert "domain_label" in room, f"room {room['number']} missing domain_label"
+        assert "domain_icon" in room, f"room {room['number']} missing domain_icon"
 
 
 def test_product_is_frozen(isolated_product):
