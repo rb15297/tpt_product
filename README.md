@@ -48,6 +48,9 @@ products.
 | `.cursor/rules/` | Always-apply Cursor rules for this template. |
 | `.cursor/skills/` | Project skills: `tpt-escape-room-template`, `tpt-product-studio`. |
 | `output/` | Generated artifacts. Gitignored. |
+| `scripts/template_gate.sh` | Template validation: pytest + qa_check (for humans, Cursor, no-mistakes). |
+| `docs/agentic-stack.md` | How Lavish / no-mistakes / treehouse fit this repo. |
+| `docs/plans/` | Lavish HTML (or markdown) product briefs awaiting approval. |
 | `tests/` | pytest test suite for `product.py`, `qa_check.py`, `qa_scan.py`, `scaffold_new_product.py`. |
 
 
@@ -56,9 +59,11 @@ products.
 Open `~/tpt_product` (or a scaffolded `~/tpt_productN`) in Cursor Agent mode.
 
 - **Rules:** `.cursor/rules/tpt.mdc` always applies (spec-first, no hardcoded titles).
-- **Skills:** `tpt-product-studio` (research/plan a new SKU) → `tpt-escape-room-template` (scaffold/build/QA).
+- **Skills:** `tpt-product-studio` (research/plan + Lavish HTML brief) → `tpt-escape-room-template` (scaffold/build/QA).
 - **Memory:** read `MEMORY.md` + `PRODUCTS.md` before proposing or scaffolding a new product.
 - Scaffold copies `.cursor/` into each new `tpt_productN` so the same guidance travels with the product.
+- **Template gate:** `./scripts/template_gate.sh` (`pytest` + `qa_check.py`) before claiming template changes done.
+- **Agentic stack:** Lavish + optional no-mistakes — see `docs/agentic-stack.md`.
 
 Example prompts: "run tpt workflow", "create a new TPT escape room for 6th grade SEL".
 

@@ -40,3 +40,9 @@ When creating or planning products, read `MEMORY.md` and `PRODUCTS.md` first.
 
 - `tpt-escape-room-template` — scaffold, build, regenerate artifacts
 - `tpt-product-studio` — market research and new-product planning
+
+## Planning & shipping gates
+
+- New SKU plans: use `tpt-product-studio` Stage 1.5 (**lavish-axi** HTML brief) and wait for human approval before scaffold
+- Template repo changes: prefer gated push via **no-mistakes** (see `docs/agentic-stack.md`); local gate is `scripts/template_gate.sh`
+

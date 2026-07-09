@@ -77,6 +77,21 @@ New-idea research/planning → `tpt-product-studio`, then hand off to
 Keep status concise: **title**, **artifacts produced**, **QA result** (pass/fail + key errors).
 On QA failure: TODO leftovers after scaffold, or digit/code mismatch in content.
 
+
+## Kun Chen stack (Cursor integration)
+
+Adopt selectively — TPT content products are not high-PR software repos.
+
+| Tool | Use for TPT |
+|---|---|
+| **lavish-axi** | HTML product briefs during `tpt-product-studio` (Stage 1.5). `npx -y lavish-axi`. |
+| **no-mistakes** | Gate pushes on the **template** repo only (`~/tpt_product`). Runs `scripts/template_gate.sh`. |
+| **treehouse** | Parallel worktrees when refactoring the template — not for every `tpt_productN`. |
+| **firstmate / gnhf** | Later: multi-agent crew / overnight research batches. Cursor is the first mate for now. |
+| **axi** | Design standard if we add CLIs; prefer AXI-style agent output over raw MCP dumps. |
+
+See `docs/agentic-stack.md` for install and gate wiring.
+
 ## Pointers
 
 - Shipped / known catalog → `PRODUCTS.md` (add a row when a product ships).
