@@ -25,6 +25,8 @@ def fake_home(tmp_path, monkeypatch):
     (template / "output" / "junk.pptx").write_text("junk")
     (template / "__pycache__").mkdir()
     (template / "__pycache__" / "x.pyc").write_text("junk")
+    (template / ".venv").mkdir()
+    (template / ".venv" / "pyvenv.cfg").write_text("home = /usr\n")
     # An older numbered sibling so next number = 4
     (home / "tpt_product3").mkdir()
     monkeypatch.setenv("HOME", str(home))
@@ -66,6 +68,33 @@ def test_scaffold_excludes_output_and_pycache(fake_home, monkeypatch):
     new_path = s.scaffold(fake_home, "Brand New Title")
     assert not (new_path / "output").exists()
     assert not (new_path / "__pycache__").exists()
+    assert not (new_path / ".venv").exists()
+
+
+def test_scaffold_copies_cursor_rules_and_skills(fake_home, monkeypatch):
+    """New products should inherit Cursor rules/skills from the template."""
+    template = fake_home / "tpt_product"
+    rules_dir = template / ".cursor" / "rules"
+    skills_dir = template / ".cursor" / "skills" / "example-skill"
+    rules_dir.mkdir(parents=True)
+    skills_dir.mkdir(parents=True)
+    (rules_dir / "tpt.mdc").write_text("# TPT rules\n")
+    (skills_dir / "SKILL.md").write_text("# Example skill\n")
+    # Excluded dirs that may exist in a real template
+    (template / ".git").mkdir()
+    (template / ".git" / "config").write_text("[core]\n")
+    (template / "docs").mkdir()
+    (template / "docs" / "README.md").write_text("# docs\n")
+
+    s = _import_scaffold(monkeypatch)
+    new_path = s.scaffold(fake_home, "Brand New Title")
+
+    assert (new_path / ".cursor" / "rules" / "tpt.mdc").is_file()
+    assert (new_path / ".cursor" / "skills" / "example-skill" / "SKILL.md").is_file()
+    assert (new_path / ".cursor" / "rules" / "tpt.mdc").read_text() == "# TPT rules\n"
+    assert not (new_path / ".git").exists()
+    assert not (new_path / "docs").exists()
+    assert not (new_path / "output").exists()
 
 
 def test_scaffold_overrides_title_fields(fake_home, monkeypatch):

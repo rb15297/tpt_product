@@ -23,9 +23,10 @@ python build_thumbnails.py
 python qa_check.py --post-build
 ```
 
-`scaffold_new_product.py` copies the template and overwrites title fields. It
-also sets `pe_strip` to a `TODO:` placeholder list — `qa_check.py` fails until
-you replace it. Per-room `blurb`, `domain_label`, and `preview_name` in
+`scaffold_new_product.py` copies the template (including `.cursor/` rules/skills,
+`MEMORY.md`, and `PRODUCTS.md`) and overwrites title fields. It also sets
+`pe_strip` to a `TODO:` placeholder list — `qa_check.py` fails until you replace
+it. Per-room `blurb`, `domain_label`, and `preview_name` in
 `escape_room_content.py` are science-specific defaults; update them for non-science
 products.
 
@@ -41,9 +42,25 @@ products.
 | `build_thumbnails.py` | Builds TPT listing images. Imports `PRODUCT`. |
 | `qa_check.py` | Validates content, TODO placeholders, hardcoded-spec scan; `--post-build` checks output files exist. |
 | `qa_scan.py` | Implementation of the hardcoded-value scan. |
-| `scaffold_new_product.py` | Creates the next `~/tpt_productN/`. |
+| `scaffold_new_product.py` | Creates the next `~/tpt_productN/` (copies `.cursor/` rules/skills). |
+| `MEMORY.md` | Durable Cursor agent preferences (workflow, content rules, pricing). |
+| `PRODUCTS.md` | Catalog of known products — update when a product ships. |
+| `.cursor/rules/` | Always-apply Cursor rules for this template. |
+| `.cursor/skills/` | Project skills: `tpt-escape-room-template`, `tpt-product-studio`. |
 | `output/` | Generated artifacts. Gitignored. |
 | `tests/` | pytest test suite for `product.py`, `qa_check.py`, `qa_scan.py`, `scaffold_new_product.py`. |
+
+
+## Cursor (preferred over Hermes)
+
+Open `~/tpt_product` (or a scaffolded `~/tpt_productN`) in Cursor Agent mode.
+
+- **Rules:** `.cursor/rules/tpt.mdc` always applies (spec-first, no hardcoded titles).
+- **Skills:** `tpt-product-studio` (research/plan a new SKU) → `tpt-escape-room-template` (scaffold/build/QA).
+- **Memory:** read `MEMORY.md` + `PRODUCTS.md` before proposing or scaffolding a new product.
+- Scaffold copies `.cursor/` into each new `tpt_productN` so the same guidance travels with the product.
+
+Example prompts: "run tpt workflow", "create a new TPT escape room for 6th grade SEL".
 
 ## How the spec is consumed
 

@@ -1,0 +1,42 @@
+---
+description: Spec-driven TPT escape room conventions — edit spec/content only, never hardcode product metadata in build scripts
+alwaysApply: true
+---
+
+# TPT Escape Room Conventions
+
+## Layout
+
+- `~/tpt_product` — canonical **template** (not a numbered product)
+- `~/tpt_productN` — scaffolded products (`tpt_product2`, `tpt_product3`, …)
+
+## Edit content, not build scripts
+
+For product content, edit **only**:
+
+| File | Role |
+|---|---|
+| `product_spec.yaml` | title, colors, `pe_strip`, standards, output filenames |
+| `escape_room_content.py` | rooms, challenges, digits, codes, teacher notes |
+
+Build scripts import `from product import PRODUCT`. Never hardcode titles, grades, colors, or filenames in `build_*.py` — `qa_scan` enforces this.
+
+## Spec rules
+
+- `pe_strip` is a **list** of PE codes — do not join it in the spec; separators are chosen at render time
+- After `scaffold_new_product.py`, replace all `TODO` placeholders before QA will pass
+
+## Build chain
+
+```bash
+python3 build_slides.py && python3 build_pdfs.py && python3 build_thumbnails.py && python3 qa_check.py --post-build
+```
+
+## Session start
+
+When creating or planning products, read `MEMORY.md` and `PRODUCTS.md` first.
+
+## Skills
+
+- `tpt-escape-room-template` — scaffold, build, regenerate artifacts
+- `tpt-product-studio` — market research and new-product planning

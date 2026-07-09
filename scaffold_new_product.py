@@ -4,6 +4,9 @@ Scaffold a new TPT product folder by copying the template at ~/tpt_product/
 to ~/tpt_productN/ (next available N), then overwriting title-related fields
 in product_spec.yaml with the new title.
 
+The copy includes Cursor rules/skills under .cursor/ (and MEMORY.md /
+PRODUCTS.md when present). Build artifacts and VCS/docs caches are excluded.
+
 Usage:
     python scaffold_new_product.py "The Resilience Vault" [--slug resilience-vault]
                                                           [--grade "4th Grade"]
@@ -20,7 +23,7 @@ import yaml
 TEMPLATE_NAME = "tpt_product"
 SIBLING_PATTERN = re.compile(r"^tpt_product(\d+)$")
 IGNORE_PATTERNS = shutil.ignore_patterns(
-    "output", "__pycache__", ".git", "docs", ".pytest_cache"
+    "output", "__pycache__", ".git", "docs", ".pytest_cache", ".venv"
 )
 
 
@@ -89,6 +92,7 @@ def main() -> int:
     print()
     print("Next steps:")
     print(f"  cd {new_path}")
+    print("  # Cursor rules/skills (.cursor/) were copied from the template — use them in this product")
     print("  # Edit product_spec.yaml: pe_strip (TODO placeholder added), tagline, theme_icons,")
     print("  #                         colors, standards_list, output_files")
     print("  # Edit escape_room_content.py: room names, intros, challenges, answers, digits,")

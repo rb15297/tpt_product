@@ -79,7 +79,9 @@ class EscapeRoomPDF(FPDF):
             self.set_font('Helvetica', 'B', 9)
             self.set_text_color(*GRAY_HEADER)
             self.cell(0, 8, self.doc_title, new_x="LMARGIN", new_y="NEXT", align='L')
-            self.line(10, 13, 200, 13)
+            self.set_draw_color(*GRAY_HEADER)
+            rule_y = self.get_y()
+            self.line(10, rule_y, 200, rule_y)
             self.ln(3)
 
     def footer(self):

@@ -1,0 +1,85 @@
+# TPT Escape Room — Durable Agent Memory
+
+Cursor-first studio for Teachers Pay Teachers (TPT) digital escape rooms.
+Hermes skills/memory are optional/legacy for this workflow; prefer in-repo
+`MEMORY.md`, `PRODUCTS.md`, and `.cursor/skills/`.
+
+## Repo model
+
+| Path | Role |
+|---|---|
+| `~/tpt_product` | Canonical **template** git repo (spec-driven v1.2). Not a separate SKU to re-ship blindly. |
+| `~/tpt_productN` | Scaffolded product folders (snapshots + edits). Not necessarily their own git repos. |
+
+Catalog of known products: **PRODUCTS.md** (update when a product ships).
+Workflow skills: **`.cursor/skills/`** (`tpt-escape-room-template`, `tpt-product-studio`).
+
+## Standard workflow
+
+```bash
+cd ~/tpt_product
+python3 scaffold_new_product.py "Title" --grade "4th Grade" --subject "Science"
+cd ~/tpt_productN
+# Edit product_spec.yaml + escape_room_content.py
+python3 build_slides.py && python3 build_pdfs.py && python3 build_thumbnails.py
+python3 qa_check.py --post-build
+```
+
+1. **Scaffold** from template (do not manually `cp *.py` between folders).
+2. **Edit** `product_spec.yaml` (metadata, `pe_strip`, colors, `output_files`) and
+   `escape_room_content.py` (`ROOMS`, challenges, digits, codes, teacher notes).
+3. **Build** slides → PDFs → thumbnails.
+4. **QA** with `qa_check.py --post-build` (content + TODO + hardcoded-spec scan + artifacts).
+
+New-idea research/planning → `tpt-product-studio`, then hand off to
+`tpt-escape-room-template` for scaffold/build. Rebuild-only → escape-room skill.
+
+## Content rules (escape rooms)
+
+- Exactly **4 challenges per room** (uniform 4-digit codes).
+- Each challenge: choices A–D with **4 distinct digits**; room `code` = sequence of
+  correct-answer digits.
+- `pe_strip` is a **list** of PE codes (e.g. `["4-PS4", "4-ETS1"]`). Join/separators
+  belong in build scripts at render time — never pre-joined in the spec.
+- Scaffold leaves `TODO:` in `pe_strip`; QA fails until replaced.
+- Per-room `blurb` / `domain_label` / `preview_name` may be science defaults — update
+  for non-science products.
+- Put titles, colors, copyright, filenames in **spec**; challenges/codes in **content**.
+  Build scripts only: `from product import PRODUCT`.
+
+## Hard rules
+
+- **Never hardcode** product titles, grades, colors, or output filenames in `build_*.py`.
+  `qa_check.py` / `qa_scan.py` fail on verbatim spec values in build scripts.
+- Prefer **`python3`** (not `python`).
+- **Sanitize fancy Unicode** for fpdf2 (em dash, smart quotes, ellipsis, bullets → ASCII).
+  `ln=` DeprecationWarnings in fpdf2 are harmless — ignore.
+- Do not use obsolete paths: `PRODUCT_SPEC.md`, `build_pptx.py`, `build_workbook.py`
+  (legacy era). Current facade is `product_spec.yaml` + `escape_room_content.py`.
+
+## Pricing defaults
+
+- Digital escape room: **~$7–$10**
+- Dual print + digital: +$1–$3 premium
+- Multi-activity no-prep pack: ~$4.95–$6.95
+- Complete unit (print+digital): ~$11.95–$15.95
+
+## Market notes (Spring 2026 research)
+
+- K–5 oversaturated; **middle school (6–8) underserved**; 9–12 most underserved.
+- **SEL** is a top teacher concern (TPT educator survey).
+- Dual **print + digital** commands a premium; **"no-prep / click-and-assign"** is #1 priority.
+- Peak seasons: EOY May–June; test prep April–May.
+- Before proposing a new SKU, check **PRODUCTS.md** so research does not repeat shipped ideas.
+
+## Communication
+
+Keep status concise: **title**, **artifacts produced**, **QA result** (pass/fail + key errors).
+On QA failure: TODO leftovers after scaffold, or digit/code mismatch in content.
+
+## Pointers
+
+- Shipped / known catalog → `PRODUCTS.md` (add a row when a product ships).
+- Build & scaffold details → `.cursor/skills/tpt-escape-room-template`
+- Market research & new-product planning → `.cursor/skills/tpt-product-studio`
+- Human onboarding → `README.md`
