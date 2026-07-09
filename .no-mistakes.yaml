@@ -1,0 +1,23 @@
+# Per-repo no-mistakes gate for the TPT template.
+# Trusted from default branch (master). See docs/agentic-stack.md.
+
+agent: auto
+
+commands:
+  # Deterministic baseline: pytest + qa_check (content/TODO/hardcoded-spec scan).
+  test: "./scripts/template_gate.sh"
+  # No separate linter yet — reuse the same gate so lint isn't agent-guessed.
+  lint: "./scripts/template_gate.sh"
+
+ignore_patterns:
+  - "output/**"
+  - ".venv/**"
+  - "docs/superpowers/**"
+  - "docs/plans/**"
+  - "*.pyc"
+  - "__pycache__/**"
+
+auto_fix:
+  test: 3
+  lint: 3
+  review: 0

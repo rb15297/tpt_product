@@ -53,29 +53,15 @@ python3 qa_check.py --post-build
 
 after builds.
 
-## no-mistakes (Phase 2) — after GitHub remote exists
+## no-mistakes (Phase 2) — initialized
 
-Prerequisites: `no-mistakes` binary, a supported agent CLI, and `gh` (or other
-host CLI) authenticated. Install:
+Installed and initialized on this machine for `~/tpt_product`:
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh
-no-mistakes doctor
-```
-
-In this repo (once `origin` points at GitHub):
-
-```bash
-cd ~/tpt_product
-no-mistakes init
-```
-
-Configure the gate’s test/lint steps to invoke **this repo’s** script (exact
-config keys vary by no-mistakes version — prefer pointing test/lint at):
-
-```bash
-./scripts/template_gate.sh
-```
+- Binary: `~/.local/bin/no-mistakes` (v1.34+)
+- Gate remote: `git remote` → `no-mistakes`
+- Repo config: `.no-mistakes.yaml` sets `commands.test` / `commands.lint` to
+  `./scripts/template_gate.sh`
+- Agent skill: `/no-mistakes` (user-level)
 
 Push through the gate instead of `origin`:
 
@@ -83,7 +69,10 @@ Push through the gate instead of `origin`:
 git push no-mistakes <branch>
 ```
 
-Or from an agent: `/no-mistakes` after `no-mistakes init` installed the skill.
+Or from an agent (on a feature branch with committed work): `/no-mistakes`.
+
+Note: no-mistakes only trusts `commands.*` from the **default branch** copy of
+`.no-mistakes.yaml` unless `allow_repo_commands: true` (keep false).
 
 ## treehouse / firstmate / gnhf (Phase 3 — later)
 
