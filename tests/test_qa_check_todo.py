@@ -28,6 +28,8 @@ def _bootstrap_isolated_product(tmp_path: Path, monkeypatch, *, pe_strip):
                    "text_dark": "1A1A2E", "text_medium": "4A4A4A",
                    "room1": "6C63FF", "room2": "2ECC71",
                    "room3": "E67E22", "room4": "2980B9"},
+        "delivery_format": "pptx",
+        "google_site_url": "",
         "output_dir": "output",
         "output_files": {
             "intro_deck": "Intro.pptx", "room_deck_pattern": "Room{n}.pptx",

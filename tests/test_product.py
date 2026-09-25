@@ -22,6 +22,8 @@ def _write_spec(tmp_path: Path, overrides: dict | None = None) -> Path:
         "emoji_prefix": "🔬",
         "colors": {"primary": "111111", "room1": "222222", "room2": "333333",
                    "room3": "444444", "room4": "555555"},
+        "delivery_format": "pptx",
+        "google_site_url": "",
         "output_dir": "output",
         "output_files": {
             "intro_deck": "Intro.pptx",
@@ -196,4 +198,98 @@ def test_loader_fails_on_missing_output_file_key(tmp_path, monkeypatch):
         sys.modules.pop(mod, None)
 
     with pytest.raises(ValueError, match="output_files missing"):
+        import product  # noqa: F401
+
+
+def test_product_loads_delivery_format(isolated_product):
+    import product
+    assert product.PRODUCT.delivery_format == "pptx"
+    assert product.PRODUCT.google_site_url == ""
+
+
+def test_google_site_requires_url_and_site_dir(tmp_path, monkeypatch):
+    _write_spec(
+        tmp_path,
+        overrides={
+            "delivery_format": "google_site",
+            "google_site_url": "https://example.com/escape",
+            "output_files": {
+                "site_dir": "escape_room_site",
+                "teacher_guide": "Teacher.pdf",
+                "recording_sheet": "Student.pdf",
+                "printable": "Print.pdf",
+                "thumbnail_square": "Sq.png",
+                "thumbnail_preview": "Wide.png",
+                "thumbnail_small": "Small.png",
+            },
+        },
+    )
+    _write_content(tmp_path)
+    real_product = Path(__file__).resolve().parents[1] / "product.py"
+    shutil.copy(real_product, tmp_path / "product.py")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    import sys
+    for mod in ("product", "escape_room_content"):
+        sys.modules.pop(mod, None)
+    import product
+    assert product.PRODUCT.delivery_format == "google_site"
+    assert product.PRODUCT.site_root().name == "escape_room_site"
+
+
+def test_google_site_fails_without_url(tmp_path, monkeypatch):
+    _write_spec(
+        tmp_path,
+        overrides={
+            "delivery_format": "google_site",
+            "google_site_url": "",
+            "output_files": {
+                "site_dir": "escape_room_site",
+                "teacher_guide": "Teacher.pdf",
+                "recording_sheet": "Student.pdf",
+                "printable": "Print.pdf",
+                "thumbnail_square": "Sq.png",
+                "thumbnail_preview": "Wide.png",
+                "thumbnail_small": "Small.png",
+            },
+        },
+    )
+    _write_content(tmp_path)
+    real_product = Path(__file__).resolve().parents[1] / "product.py"
+    shutil.copy(real_product, tmp_path / "product.py")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    import sys
+    for mod in ("product", "escape_room_content"):
+        sys.modules.pop(mod, None)
+    with pytest.raises(ValueError, match="google_site_url"):
+        import product  # noqa: F401
+
+
+def test_product_challenge_layout_defaults_to_card(isolated_product):
+    import product
+    assert product.PRODUCT.challenge_layout == "card"
+
+
+def test_product_loads_scene_overlay_layout(tmp_path, monkeypatch):
+    _write_spec(tmp_path, overrides={"challenge_layout": "scene_overlay"})
+    _write_content(tmp_path)
+    real_product = Path(__file__).resolve().parents[1] / "product.py"
+    shutil.copy(real_product, tmp_path / "product.py")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    import sys
+    for mod in ("product", "escape_room_content"):
+        sys.modules.pop(mod, None)
+    import product
+    assert product.PRODUCT.challenge_layout == "scene_overlay"
+
+
+def test_product_rejects_unknown_challenge_layout(tmp_path, monkeypatch):
+    _write_spec(tmp_path, overrides={"challenge_layout": "split"})
+    _write_content(tmp_path)
+    real_product = Path(__file__).resolve().parents[1] / "product.py"
+    shutil.copy(real_product, tmp_path / "product.py")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    import sys
+    for mod in ("product", "escape_room_content"):
+        sys.modules.pop(mod, None)
+    with pytest.raises(ValueError, match="challenge_layout"):
         import product  # noqa: F401

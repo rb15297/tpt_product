@@ -9,6 +9,11 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 import os
 
+from delivery_copy import (
+    PPTX_CHALLENGE_FOOTER,
+    PPTX_HOW_TO_LINES,
+    mission_blurb,
+)
 from product import PRODUCT
 
 ROOMS = PRODUCT.rooms
@@ -93,8 +98,8 @@ def build_title_slide(prs):
 
     # Instructions
     add_text_box(slide, Inches(1.5), Inches(5.3), Inches(7), Inches(1),
-                 "Work through all 4 rooms. Finish every challenge per room,\n"
-                 "meet your teacher ONCE — they give ONE digit per answer you chose,\n"
+                 mission_blurb(len(ROOMS)) + "\n"
+                 "Meet your teacher ONCE — they give ONE digit per answer you chose,\n"
                  "then TEST that digit string on the room code slide!",
                  font_size=15, bold=False, color="primary_light", alignment=PP_ALIGN.CENTER)
 
@@ -116,22 +121,8 @@ def build_instructions_slide(prs):
     add_text_box(slide, Inches(0.5), Inches(0.15), Inches(9), Inches(0.6),
                  "📋 HOW TO PLAY", font_size=28, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
 
-    instructions = [
-        ("1️⃣  READ each challenge carefully.", False, 18),
-        ("2️⃣  DISCUSS with your team and choose the best answer.", False, 18),
-        ("3️⃣  RECORD each choice (A–D) on the RECORDING SHEET for EVERY challenge in the room.", False, 18),
-        ("4️⃣  Complete ALL challenges IN THIS ROOM before any teacher check-in.", False, 18),
-        ("5️⃣  Check in ONCE with your TEACHER — show letters for EVERY challenge IN ORDER.", False, 18),
-        ("6️⃣  For EACH challenge, your teacher gives ONE digit that matches YOUR CHOSEN letter (Teacher Guide).", False, 17),
-        ("7️⃣  Write those digits in challenge order → go to the ROOM CODE slide → enter them and compare.", False, 17),
-        ("✅ MATCH = room unlocked. ❌ NO MATCH = fix missed items, revise your sheet, check in AGAIN for new digits!", False, 16),
-        ("", False, 10),
-        ("⏱️ You have 45-60 minutes to escape!", True, 20),
-        ("💡 Tip: Read EVERY answer choice before deciding!", True, 16),
-    ]
-
     add_multiline_text(slide, Inches(1), Inches(1.15), Inches(8), Inches(5.75),
-                       instructions, color="text_dark", alignment=PP_ALIGN.LEFT)
+                       PPTX_HOW_TO_LINES, color="text_dark", alignment=PP_ALIGN.LEFT)
 
     # Footer
     add_shape(slide, Inches(0), Inches(6.8), Inches(10), Inches(0.7), COLORS["primary"])
@@ -225,11 +216,9 @@ def build_challenge_slide(prs, room, challenge, challenge_num, total_challenges)
                      choice, font_size=14, bold=False, color="bg_white")
 
     add_shape(slide, Inches(0), Inches(6.8), Inches(10), Inches(0.7), room_color)
-    footer_text = (
-        "📝 Record EVERY letter — one check-in yields one digit per answer you picked for this whole room."
-    )
     add_text_box(slide, Inches(0.5), Inches(6.85), Inches(9), Inches(0.5),
-                 footer_text, font_size=14, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
+                 PPTX_CHALLENGE_FOOTER, font_size=14, bold=True, color="bg_white",
+                 alignment=PP_ALIGN.CENTER)
 
 
 def build_room_checkin_slide(prs, room):

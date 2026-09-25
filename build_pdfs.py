@@ -105,6 +105,29 @@ class EscapeRoomPDF(FPDF):
             args = tuple(args)
         return super().multi_cell(*args, **kwargs)
 
+    def fitted_cell(
+        self,
+        text,
+        h,
+        *,
+        max_size,
+        min_size=10,
+        style="B",
+        align="C",
+        fill=False,
+        new_x="LMARGIN",
+        new_y="NEXT",
+    ):
+        """Draw a single-line cell, shrinking font until text fits; wrap if still too wide."""
+        clean = sanitize(text)
+        for size in range(max_size, min_size - 1, -1):
+            self.set_font("Helvetica", style, size)
+            if self.get_string_width(clean) <= self.epw - 0.5:
+                self.cell(0, h, text, new_x=new_x, new_y=new_y, align=align, fill=fill)
+                return
+        self.set_font("Helvetica", style, min_size)
+        self.multi_cell(0, max(5, int(h * 0.55)), text, new_x=new_x, new_y=new_y, align=align, fill=fill)
+
     def section_title(self, text, color: tuple = PRIMARY_DARK):
         r, g, b = color
         self.set_font('Helvetica', 'B', 16)
@@ -153,9 +176,8 @@ def build_teacher_guide():
     pdf.set_text_color(*PRIMARY_DARK)
     pdf.cell(0, 15, "TEACHER GUIDE", new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(3)
-    pdf.set_font('Helvetica', 'B', 18)
     pdf.set_text_color(*ACCENT)
-    pdf.cell(0, 10, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.fitted_cell(PRODUCT.subtitle, 10, max_size=18, min_size=12, align='C')
     pdf.ln(2)
     pdf.set_font('Helvetica', '', 14)
     pdf.set_text_color(*PRIMARY)
@@ -176,21 +198,38 @@ def build_teacher_guide():
     pdf.section_title("Setup Instructions")
 
     pdf.sub_title("Overview")
-    pdf.body_text(
-        f"This escape room reviews all {PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} standards through "
-        "an engaging, game-based activity. Students work through 4 themed rooms. "
-        "In EACH room they finish EVERY challenge BEFORE meeting you once.\n\n"
-        "DIGIT FLOW (each room):\n"
-        "  * Students circle one letter per challenge (A-D) IN ORDER.\n"
-        "  * At check-in students show THEIR chosen letters.\n"
-        "  * For EACH challenge you give ONE digit — the digit tied to THEIR chosen letter "
-        "(use the Answer Key choice-to-digit map for that challenge).\n"
-        "  * Students concatenate those digits in challenge order.\n"
-        "  * On the ROOM CODE slide they COMPARE their string against the ROOM CODE shown there.\n"
-        "       - MATCH: their choices line up with the correct science answers (the code matches).\n"
-        "       - NO MATCH: revise wrong items on the sheet and check in again until the string matches.\n\n"
-        "Teachers use the choice-to-digit Answer Key below — one digit per challenge for the letter teams actually circled."
-    )
+    if PRODUCT.delivery_format == "google_site":
+        pdf.body_text(
+            f"This escape room reviews all {PRODUCT.grade} {PRODUCT.standards_framework} "
+            f"{PRODUCT.subject} standards through an engaging, game-based activity. "
+            "Students work through 4 themed rooms in a self-paced web site.\n\n"
+            "SELF-PACED FLOW (each room):\n"
+            "  * Students choose one letter per challenge (A–D).\n"
+            "  * Choices are saved in the browser as they go.\n"
+            "  * On the room unlock page they tap Unlock — correct answers open the next room.\n"
+            "  * No teacher digit handoff is required for the digital site.\n\n"
+            "The Answer Key choice-to-digit maps below still support printable / hybrid use "
+            "and remediation. Soft check: determined students can inspect page source; "
+            "this digital format is designed for classroom trust and async / sub days."
+        )
+    else:
+        pdf.body_text(
+            f"This escape room reviews all {PRODUCT.grade} {PRODUCT.standards_framework} "
+            f"{PRODUCT.subject} standards through "
+            "an engaging, game-based activity. Students work through 4 themed rooms. "
+            "In EACH room they finish EVERY challenge BEFORE meeting you once.\n\n"
+            "DIGIT FLOW (each room):\n"
+            "  * Students circle one letter per challenge (A-D) IN ORDER.\n"
+            "  * At check-in students show THEIR chosen letters.\n"
+            "  * For EACH challenge you give ONE digit — the digit tied to THEIR chosen letter "
+            "(use the Answer Key choice-to-digit map for that challenge).\n"
+            "  * Students concatenate those digits in challenge order.\n"
+            "  * On the ROOM CODE slide they COMPARE their string against the ROOM CODE shown there.\n"
+            "       - MATCH: their choices line up with the correct science answers (the code matches).\n"
+            "       - NO MATCH: revise wrong items on the sheet and check in again until the string matches.\n\n"
+            "Teachers use the choice-to-digit Answer Key below — one digit per challenge "
+            "for the letter teams actually circled."
+        )
 
     pdf.sub_title("Time Required")
     pdf.body_text(f"Setup: {TEACHER_NOTES['setup_time']}")
@@ -203,26 +242,48 @@ def build_teacher_guide():
     pdf.sub_title("Materials — Printable Version")
     pdf.bullet_list(TEACHER_NOTES["materials_print"])
 
-    pdf.sub_title("Digital Version Setup (Google Slides)")
-    pdf.body_text(
-        "Issue one room deck at a time. Teams finish all challenges in that room, "
-        "then meet you once. Use the Answer Key tables: for each challenge, read the letter the team chose (A–D) "
-        "and announce the matching digit in challenge order. Do not give a code that ignores their actual choices.\n\n"
-        "IMPORTANT: Do not hand out the full room code as a fixed phrase. Every digit must correspond to the "
-        "letter they chose for that challenge via the chart so the room code becomes a check on their work."
-    )
-    intro_deck = PRODUCT.output_files["intro_deck"]
-    room_pat = PRODUCT.output_files["room_deck_pattern"]
-    pdf.body_text(
-        f"Includes four decks: {intro_deck} (title, how-to-play, Room 1), "
-        f"{room_pat.format(n=2)}, {room_pat.format(n=3)}, and "
-        f"{room_pat.format(n=4)} (Room 4 plus final unlock and credits)."
-    )
-    pdf.body_text("1. Upload only the deck students should see to Google Drive")
-    pdf.body_text("2. Open with Google Slides")
-    pdf.body_text("3. Share with students via Google Classroom or a shared link")
-    pdf.body_text("4. Set sharing to 'Viewer' so students cannot edit slides")
-    pdf.body_text("5. Distribute recording sheets (print or digital)")
+    if PRODUCT.delivery_format == "google_site":
+        pdf.sub_title("Digital Version Setup (Google Site)")
+        pdf.body_text(
+            "Students use the seller-hosted escape room link (no PowerPoint upload). "
+            "Share the link via Google Classroom or your LMS. Students work self-paced: "
+            "answer every challenge in a room, then unlock to continue. "
+            "Optional: distribute recording sheets for accountability."
+        )
+        pdf.body_text(f"Student site URL: {PRODUCT.google_site_url}")
+        pdf.body_text("1. Open the student site URL above")
+        pdf.body_text("2. Share with students as viewers (or post the link in your LMS)")
+        pdf.body_text("3. Optionally issue one room at a time by posting only that room URL")
+        pdf.body_text("4. Distribute recording sheets (print or digital) if desired")
+        pdf.body_text(
+            "5. Use the Answer Key below for print/hybrid remediation — "
+            "digit maps are not needed for the self-paced site unlock"
+        )
+    else:
+        pdf.sub_title("Digital Version Setup (Google Slides)")
+        pdf.body_text(
+            "Issue one room deck at a time. Teams finish all challenges in that room, "
+            "then meet you once. Use the Answer Key tables: for each challenge, read the letter "
+            "the team chose (A–D) "
+            "and announce the matching digit in challenge order. Do not give a code that "
+            "ignores their actual choices.\n\n"
+            "IMPORTANT: Do not hand out the full room code as a fixed phrase. Every digit must "
+            "correspond to the "
+            "letter they chose for that challenge via the chart so the room code becomes a "
+            "check on their work."
+        )
+        intro_deck = PRODUCT.output_files["intro_deck"]
+        room_pat = PRODUCT.output_files["room_deck_pattern"]
+        pdf.body_text(
+            f"Includes four decks: {intro_deck} (title, how-to-play, Room 1), "
+            f"{room_pat.format(n=2)}, {room_pat.format(n=3)}, and "
+            f"{room_pat.format(n=4)} (Room 4 plus final unlock and credits)."
+        )
+        pdf.body_text("1. Upload only the deck students should see to Google Drive")
+        pdf.body_text("2. Open with Google Slides")
+        pdf.body_text("3. Share with students via Google Classroom or a shared link")
+        pdf.body_text("4. Set sharing to 'Viewer' so students cannot edit slides")
+        pdf.body_text("5. Distribute recording sheets (print or digital)")
 
     pdf.sub_title("Printable Version Setup")
     pdf.body_text("1. Print one set of room challenge pages per group")
@@ -329,9 +390,16 @@ def build_recording_sheet():
 
     pdf.add_page()
     pdf.ln(3)
-    pdf.set_font('Helvetica', 'B', 22)
     pdf.set_text_color(*PRIMARY_DARK)
-    pdf.cell(0, 10, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.set_font('Helvetica', 'B', 22)
+    subtitle_clean = sanitize(PRODUCT.subtitle)
+    if pdf.get_string_width(subtitle_clean) <= pdf.epw - 0.5:
+        pdf.cell(0, 10, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
+    else:
+        pdf.cell(0, 10, PRODUCT.title, new_x="LMARGIN", new_y="NEXT", align='C')
+        pdf.ln(1)
+        pdf.set_text_color(*PRIMARY_DARK)
+        pdf.fitted_cell(PRODUCT.subtitle, 7, max_size=12, min_size=10, align='C')
     pdf.set_font('Helvetica', 'B', 16)
     pdf.set_text_color(*ACCENT)
     pdf.cell(0, 8, "STUDENT RECORDING SHEET", new_x="LMARGIN", new_y="NEXT", align='C')
@@ -414,16 +482,29 @@ def build_printable_version():
     pdf.alias_nb_pages()
     pdf.set_auto_page_break(auto=True, margin=20)
 
-    # Cover page
+    # Cover page — long subtitles overflow a fixed 32pt cell; use title as hero when needed
     pdf.add_page()
     pdf.ln(30)
-    pdf.set_font('Helvetica', 'B', 32)
     pdf.set_text_color(*PRIMARY_DARK)
-    pdf.cell(0, 15, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.set_font('Helvetica', 'B', 32)
+    subtitle_clean = sanitize(PRODUCT.subtitle)
+    if pdf.get_string_width(subtitle_clean) <= pdf.epw - 0.5:
+        pdf.cell(0, 15, PRODUCT.subtitle, new_x="LMARGIN", new_y="NEXT", align='C')
+    else:
+        pdf.cell(0, 15, PRODUCT.title, new_x="LMARGIN", new_y="NEXT", align='C')
+        pdf.ln(2)
+        pdf.set_text_color(*PRIMARY_DARK)
+        pdf.fitted_cell(PRODUCT.subtitle, 8, max_size=14, min_size=11, align='C')
     pdf.ln(3)
     pdf.set_font('Helvetica', 'B', 18)
     pdf.set_text_color(*PRIMARY)
-    pdf.cell(0, 10, f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Escape Room", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.fitted_cell(
+        f"{PRODUCT.grade} {PRODUCT.standards_framework} {PRODUCT.subject} Escape Room",
+        10,
+        max_size=18,
+        min_size=12,
+        align='C',
+    )
     pdf.ln(10)
     pdf.set_font('Helvetica', '', 14)
     pdf.set_text_color(*TEXT_MEDIUM)
@@ -477,6 +558,16 @@ def build_printable_version():
             pdf.multi_cell(0, 6, ch["question"], new_x="LMARGIN", new_y="NEXT")
             pdf.ln(3)
 
+            if getattr(PRODUCT, "challenge_layout", "card") == "scene_overlay":
+                from image_paths import accepted_scene_still
+                from product import PRODUCT_ROOT
+                still = accepted_scene_still(PRODUCT_ROOT, ch["id"])
+                if still.is_file():
+                    if pdf.get_y() > 160:
+                        pdf.add_page()
+                    pdf.image(str(still), w=90)
+                    pdf.ln(3)
+
             for choice in ch["choices"]:
                 pdf.set_font('Helvetica', '', 11)
                 pdf.cell(8)
@@ -492,15 +583,11 @@ def build_printable_version():
         pdf.set_draw_color(*ACCENT)
         pdf.set_fill_color(*ACCENT)
         pdf.set_text_color(*WHITE)
-        pdf.set_font('Helvetica', 'B', 14)
         code_len = len(room["code"])
-        pdf.cell(
-            0, 10,
-            f"  ROOM {room['number']} DIGIT LOCK (challenge order: "
-            f"{ ' -> '.join(c['id'] for c in room['challenges']) }):  "
-            + "  ___  " * code_len,
-            new_x="LMARGIN", new_y="NEXT", fill=True,
-        )
+        seq = " -> ".join(c["id"] for c in room["challenges"])
+        # Short label + blanks must fit epw (full "challenge order:" line clips the last ___)
+        lock_line = f"  ROOM {room['number']} DIGIT LOCK ({seq}):" + (" ___ " * code_len)
+        pdf.fitted_cell(lock_line, 10, max_size=14, min_size=10, align="L", fill=True)
         pdf.ln(2)
         pdf.set_font('Helvetica', 'I', 10)
         pdf.set_text_color(*GRAY_HEADER)

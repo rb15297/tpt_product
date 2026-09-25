@@ -68,6 +68,10 @@ def scaffold(
         spec["grade"] = grade
     if subject is not None:
         spec["subject"] = subject
+    spec.setdefault("delivery_format", "pptx")
+    spec.setdefault("google_site_url", "")
+    out = spec.setdefault("output_files", {})
+    out.setdefault("site_dir", "escape_room_site")
     spec["pe_strip"] = ["TODO: replace with this product's PE codes (e.g. '5-PS1', '5-LS1')"]
     spec_path.write_text(yaml.safe_dump(spec, sort_keys=False, allow_unicode=True))
 
@@ -99,9 +103,12 @@ def main() -> int:
     print("  #                              codes, AND per-room blurb + domain_label (used by")
     print("  #                              build_thumbnails.py — defaults are science-specific)")
     print("  python qa_check.py   # will fail until TODO placeholders are replaced")
-    print("  python build_slides.py")
-    print("  python build_pdfs.py")
-    print("  python build_thumbnails.py")
+    print("  # delivery_format: pptx (default) → build_slides.py")
+    print("  # delivery_format: google_site → build_sites.py (set google_site_url after publish)")
+    print("  python3 build_slides.py   # or build_sites.py when delivery_format is google_site")
+    print("  python3 build_pdfs.py")
+    print("  python3 build_thumbnails.py  # also writes output/TPT_Listing_Copy.md")
+    print("  python3 qa_check.py --post-build  # requires listing copy + other artifacts")
     return 0
 
 

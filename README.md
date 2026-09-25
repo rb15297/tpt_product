@@ -17,10 +17,12 @@ cd ~/tpt_productN
 # 2. Edit escape_room_content.py:
 #      - Per room: name, preview_name, domain_label, blurb, intro,
 #        challenges, answers, digits, codes
-python build_slides.py
-python build_pdfs.py
-python build_thumbnails.py
-python qa_check.py --post-build
+# delivery_format: pptx (default) → build_slides.py
+# delivery_format: google_site → images + build_sites.py + GitHub Pages + google_site_url
+python3 build_slides.py   # or: follow Sites chain in .cursor/skills/tpt-escape-room-template
+python3 build_pdfs.py
+python3 build_thumbnails.py
+python3 qa_check.py --post-build
 ```
 
 `scaffold_new_product.py` copies the template (including `.cursor/` rules/skills,
@@ -30,14 +32,21 @@ it. Per-room `blurb`, `domain_label`, and `preview_name` in
 `escape_room_content.py` are science-specific defaults; update them for non-science
 products.
 
+Set `delivery_format: google_site` for a self-paced HTML pack under
+`output/{site_dir}/`. Sites SKUs always use Cursor Grok scene images, deploy the
+student pack to GitHub Pages (`rb15297/<kebab-slug>`), then set `google_site_url`
+to `https://rb15297.github.io/<slug>/` and rebuild PDFs — see the escape-room skill.
+
 ## File layout
 
 | File | Role |
 |---|---|
-| `product_spec.yaml` | Single source of truth for product metadata. |
+| `product_spec.yaml` | Single source of truth for product metadata (incl. `delivery_format`). |
 | `escape_room_content.py` | `ROOMS` (challenges, answers, codes) + `TEACHER_NOTES`. |
 | `product.py` | Loader: combines spec + content into one `PRODUCT` object. |
+| `delivery_copy.py` | Shared pedagogy copy for slides vs site. |
 | `build_slides.py` | Builds `.pptx` decks. Imports `PRODUCT`. |
+| `build_sites.py` | Builds static HTML site pack (`google_site`). Imports `PRODUCT`. |
 | `build_pdfs.py` | Builds teacher guide, recording sheet, printable. Imports `PRODUCT`. |
 | `build_thumbnails.py` | Builds TPT listing images. Imports `PRODUCT`. |
 | `qa_check.py` | Validates content, TODO placeholders, hardcoded-spec scan; `--post-build` checks output files exist. |
@@ -98,8 +107,9 @@ python qa_check.py              # content + TODO + hardcoded-spec scan
 python qa_check.py --post-build # above + verify every output_files artifact exists
 ```
 
-Run `--post-build` after `build_slides.py`, `build_pdfs.py`, and
-`build_thumbnails.py` to confirm nothing failed silently.
+Run `--post-build` after `build_slides.py` (or `build_sites.py`), `build_pdfs.py`,
+and `build_thumbnails.py` to confirm nothing failed silently. Artifact checks
+follow `delivery_format`.
 
 ## Don't do this
 

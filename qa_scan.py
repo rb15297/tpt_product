@@ -8,7 +8,7 @@ import yaml
 
 SCAN_GLOB = "*.py"
 ALLOWED_FILES = {"product.py", "escape_room_content.py", "qa_check.py",
-                 "qa_scan.py", "scaffold_new_product.py"}
+                 "qa_scan.py", "scaffold_new_product.py", "delivery_copy.py"}
 
 
 def _line_contains_needle(line: str, needle: str, *, quoted_only: bool = False) -> bool:
@@ -44,7 +44,9 @@ def _needles(spec: dict) -> list[tuple[str, bool]]:
     if tagline_first:
         needles.append((tagline_first, False))
     for val in spec["output_files"].values():
-        if isinstance(val, str) and val:
+        # Skip tiny/generic names (e.g. short folder labels) that false-positive
+        # on ordinary prose like "google_site" / "site pack".
+        if isinstance(val, str) and len(val) >= 8:
             needles.append((val, False))
     return needles
 

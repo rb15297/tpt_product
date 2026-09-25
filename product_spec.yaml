@@ -40,10 +40,15 @@ colors:
   room3: "E67E22"
   room4: "2980B9"
 
+delivery_format: pptx   # pptx | google_site
+google_site_url: ""     # required when delivery_format is google_site
+# challenge_layout: card  # card (default) | scene_overlay
+
 output_dir: "output"
 output_files:
   intro_deck: "Intro_And_Room1.pptx"
   room_deck_pattern: "Room{n}.pptx"
+  site_dir: "escape_room_site"
   teacher_guide: "Teacher_Guide_Answer_Key.pdf"
   recording_sheet: "Student_Recording_Sheet.pdf"
   printable: "Printable_Escape_Room_5th_Grade_NGSS.pdf"

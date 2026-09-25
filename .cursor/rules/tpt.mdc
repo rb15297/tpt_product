@@ -16,7 +16,7 @@ For product content, edit **only**:
 
 | File | Role |
 |---|---|
-| `product_spec.yaml` | title, colors, `pe_strip`, standards, output filenames |
+| `product_spec.yaml` | title, colors, `pe_strip`, `delivery_format`, standards, output filenames |
 | `escape_room_content.py` | rooms, challenges, digits, codes, teacher notes |
 
 Build scripts import `from product import PRODUCT`. Never hardcode titles, grades, colors, or filenames in `build_*.py` — `qa_scan` enforces this.
@@ -24,12 +24,28 @@ Build scripts import `from product import PRODUCT`. Never hardcode titles, grade
 ## Spec rules
 
 - `pe_strip` is a **list** of PE codes — do not join it in the spec; separators are chosen at render time
+- `delivery_format`: `pptx` (default) or `google_site` (self-paced HTML on GitHub Pages)
+- For `google_site`: Cursor Grok images + Pages deploy are mandatory (see skill); set
+  `google_site_url` to `https://rb15297.github.io/<slug>/` after publish, then rebuild PDFs
 - After `scaffold_new_product.py`, replace all `TODO` placeholders before QA will pass
 
 ## Build chain
 
 ```bash
+# pptx: (build_thumbnails also writes output/TPT_Listing_Copy.md — required by post-build QA)
 python3 build_slides.py && python3 build_pdfs.py && python3 build_thumbnails.py && python3 qa_check.py --post-build
+# google_site (mandatory full chain — see tpt-escape-room-template skill):
+# 1) GenerateImage → assets/generated/accepted/ (hero, room1–4, celebration, final)
+# 2) build + QA (listing copy produced with thumbnails):
+python3 build_sites.py && python3 build_pdfs.py && python3 build_thumbnails.py && python3 qa_check.py --post-build
+# 3) Deploy output/{site_dir}/ to rb15297/<kebab-slug> Pages (.nojekyll, student site only)
+# 4) Set google_site_url; rebuild PDFs; re-QA; verify HTTP 200
+# 5) After live Pages: agent ASKS human to drop celebration/final videos, then waits
+# 6) When human says ready: ~/tpt_product/scripts/update_site_videos.sh --deploy .
+# 7) After QA (prefer after video ask): agent ASKS to publish PDFs to Drive, waits for yes
+#    python3 ~/tpt_drive_publish/publish_to_drive.py .
+# 8) After Drive succeeds: agent ASKS if ready to draft the TPT listing, waits for yes
+#    ~/tpt_listing_publish (CDP Chrome → create-draft → attach Drive folder; human Submit)
 ```
 
 ## Session start
@@ -40,9 +56,10 @@ When creating or planning products, read `MEMORY.md` and `PRODUCTS.md` first.
 
 - `tpt-escape-room-template` — scaffold, build, regenerate artifacts
 - `tpt-product-studio` — market research and new-product planning
+- `tpt-site-video-update` — remux + Pages deploy after human confirms unlock videos
+- `~/tpt_listing_publish` — draft TPT Online Resource listing (ask after Drive)
 
 ## Planning & shipping gates
 
 - New SKU plans: use `tpt-product-studio` Stage 1.5 (**lavish-axi** HTML brief) and wait for human approval before scaffold
 - Template repo changes: prefer gated push via **no-mistakes** (see `docs/agentic-stack.md`); local gate is `scripts/template_gate.sh`
-

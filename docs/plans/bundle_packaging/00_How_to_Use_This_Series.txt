@@ -1,0 +1,27 @@
+5th Grade NGSS Escape Room Series - How to Use
+
+Suggested pacing (matches NGSS topic bundles):
+  Fall              -> Matter Particle Lockdown
+  Late fall/winter  -> Ecosystem Energy Escape
+  Winter/spring     -> Earth Systems Shutdown
+  Spring            -> Solar System Gravity Lock
+
+Each product is a complete 45-60 minute self-paced Google Site escape room:
+  1. Share the student site link from the Teacher Guide (seller-hosted GitHub Pages).
+  2. Students complete challenges and unlock rooms with the on-site letter trail (no teacher digit handoff).
+  3. Optional: students also record answers on the Student Recording Sheet.
+  4. Use the Teacher Guide answer keys / digit maps for grading or reteach.
+
+Student site URLs (also printed in each Teacher Guide):
+  Matter:      https://rb15297.github.io/matter-particle-lockdown/
+  Ecosystems:  https://rb15297.github.io/ecosystem-energy-escape/
+  Earth:       https://rb15297.github.io/earth-systems-shutdown/
+  Space:       https://rb15297.github.io/solar-system-gravity-lock/
+
+Print option: use the Printable_Escape_Room PDF + recording sheet.
+
+Master codes (teacher only - also in each Teacher Guide):
+  Matter:      4718-7986-2570-9613
+  Ecosystems:  8674-5916-3825-9786
+  Earth:       6519-1896-0793-8765
+  Space:       3798-6493-2869-8679

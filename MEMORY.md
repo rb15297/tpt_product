@@ -21,24 +21,52 @@ cd ~/tpt_product
 python3 scaffold_new_product.py "Title" --grade "4th Grade" --subject "Science"
 cd ~/tpt_productN
 # Edit product_spec.yaml + escape_room_content.py
-python3 build_slides.py && python3 build_pdfs.py && python3 build_thumbnails.py
-python3 qa_check.py --post-build
+# delivery_format: pptx (default) or google_site
+python3 build_slides.py   # or google_site chain below
+python3 build_pdfs.py && python3 build_thumbnails.py   # thumbnails also writes TPT_Listing_Copy.md
+python3 qa_check.py --post-build   # requires listing copy + other artifacts
 ```
 
 1. **Scaffold** from template (do not manually `cp *.py` between folders).
-2. **Edit** `product_spec.yaml` (metadata, `pe_strip`, colors, `output_files`) and
+2. **Edit** `product_spec.yaml` (metadata, `pe_strip`, colors, `delivery_format`, `output_files`) and
    `escape_room_content.py` (`ROOMS`, challenges, digits, codes, teacher notes).
-3. **Build** slides → PDFs → thumbnails.
-4. **QA** with `qa_check.py --post-build` (content + TODO + hardcoded-spec scan + artifacts).
+3. **Build** slides *or* sites → PDFs → thumbnails (listing copy is written here every time).
+4. **QA** with `qa_check.py --post-build` (content + TODO + hardcoded-spec scan + artifacts,
+   including `output/TPT_Listing_Copy.md`).
+5. **Drive PDF publish (ask after QA):** agent asks; on yes run
+   `python3 ~/tpt_drive_publish/publish_to_drive.py .` from the product folder.
+   Not part of the default build `&&` chain. See escape-room skill.
+6. **TPT listing draft (ask after Drive):** after Drive succeeds, agent asks if
+   ready; on yes run `~/tpt_listing_publish` (CDP create-draft + Drive folder
+   attach). Human still clicks Submit/Publish. See escape-room skill.
+
+### google_site preference (always — Unit 1 / product8 pattern)
+
+Do **not** treat image gen or hosting as optional for Sites products. Follow
+`.cursor/skills/tpt-escape-room-template` (Google Site mandatory chain):
+
+1. Spec: `images.enabled: true`, `provider: cursor_grok`, `style: flat_educational_hybrid`
+2. Generate hero + room1–4 + celebration + final via Cursor GenerateImage; accept to
+   `assets/generated/accepted/`
+3. `python3 build_sites.py && python3 build_pdfs.py && python3 build_thumbnails.py && python3 qa_check.py --post-build`
+   (`build_thumbnails.py` also writes `output/TPT_Listing_Copy.md`; `build_sites.py` embeds
+   rooms/celebration/final when accepted files exist)
+4. Deploy `output/{site_dir}/` to public GitHub Pages `rb15297/<kebab-slug>/` with `.nojekyll`
+   (student site only — no teacher PDFs). Examples: rainforest-sensor-lockdown,
+   energy-circuit-breakout, collision-energy-crisis
+5. Set `google_site_url: https://rb15297.github.io/<slug>/`, rebuild PDFs, re-QA, verify HTTP 200
+
+Buyers get the Pages link only (do not ship the HTML pack in the TPT zip).
 
 New-idea research/planning → `tpt-product-studio`, then hand off to
 `tpt-escape-room-template` for scaffold/build. Rebuild-only → escape-room skill.
 
 ## Content rules (escape rooms)
 
-- Exactly **4 challenges per room** (uniform 4-digit codes).
+- Year-series rooms: **4 rooms × 4 challenges** (uniform 4-digit codes).
+- Seasonal / sub-plan **minis**: **1 room × 4 challenges** (same digit rules).
 - Each challenge: choices A–D with **4 distinct digits**; room `code` = sequence of
-  correct-answer digits.
+  correct-answer digits. Listing copy and site pacing follow `len(ROOMS)`.
 - `pe_strip` is a **list** of PE codes (e.g. `["4-PS4", "4-ETS1"]`). Join/separators
   belong in build scripts at render time — never pre-joined in the spec.
 - Scaffold leaves `TODO:` in `pe_strip`; QA fails until replaced.

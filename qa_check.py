@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate escape room content and slide count expectations."""
+"""Validate escape room content and delivery-format output expectations."""
 import argparse
 from pathlib import Path
 
@@ -38,6 +38,8 @@ def find_todo_placeholders():
             val = room.get(field, "")
             if _has_todo(val):
                 hits.append(f"room {room['number']} {field}: {val!r}")
+    if PRODUCT.delivery_format == "google_site" and _has_todo(PRODUCT.google_site_url):
+        hits.append(f"PRODUCT.google_site_url: {PRODUCT.google_site_url!r}")
     return hits
 
 
@@ -47,12 +49,14 @@ def deck_slide_counts():
     # Title + instructions + [intro, N challenges, room check-in, room code]
     intro_r1 = 2 + 1 + len(rooms[0]["challenges"]) + 2
     out = {PRODUCT.output_files["intro_deck"]: intro_r1}
-    for room in rooms[1:3]:
+    if len(rooms) == 1:
+        return out
+    for room in rooms[1:-1]:
         deck_name = PRODUCT.output_files["room_deck_pattern"].format(n=room["number"])
         out[deck_name] = 1 + len(room["challenges"]) + 2
-    r4 = rooms[3]
-    deck_name = PRODUCT.output_files["room_deck_pattern"].format(n=r4["number"])
-    out[deck_name] = 1 + len(r4["challenges"]) + 2 + 2
+    last = rooms[-1]
+    deck_name = PRODUCT.output_files["room_deck_pattern"].format(n=last["number"])
+    out[deck_name] = 1 + len(last["challenges"]) + 2 + 2
     return out
 
 
@@ -61,24 +65,129 @@ def combined_slide_count():
     return sum(deck_slide_counts().values())
 
 
-def find_missing_outputs() -> list[str]:
-    """Return paths listed in spec.output_files that are absent on disk.
+def expected_site_paths() -> list[Path]:
+    """Expected HTML paths for a google_site build."""
+    root = PRODUCT.site_root()
+    paths = [
+        root / "index.html",
+        root / "final.html",
+        root / "assets" / "styles.css",
+        root / "assets" / "room.js",
+    ]
+    for room in PRODUCT.rooms:
+        room_dir = root / f"room{room['number']}"
+        paths.append(room_dir / "index.html")
+        paths.append(room_dir / "unlock.html")
+        for ch in room["challenges"]:
+            paths.append(room_dir / f"challenge-{ch['id']}.html")
+    return paths
 
-    Room decks (room_deck_pattern) are expanded for rooms 2..N; intro_deck
-    and all other output_files keys are checked via output_path().
-    """
+
+def find_missing_outputs() -> list[str]:
+    """Return required delivery artifacts that are absent on disk."""
     missing = []
-    for key, _fname in PRODUCT.output_files.items():
-        if key == "room_deck_pattern":
-            for room in PRODUCT.rooms[1:]:
-                path = PRODUCT.room_deck_path(room["number"])
-                if not path.exists():
-                    missing.append(str(path))
+    shared_keys = (
+        "teacher_guide", "recording_sheet", "printable",
+        "thumbnail_square", "thumbnail_preview", "thumbnail_small",
+    )
+    for key in shared_keys:
+        if key not in PRODUCT.output_files:
             continue
         path = PRODUCT.output_path(key)
         if not path.exists():
             missing.append(str(path))
+
+    # TPT listing copy — always required; produced by build_thumbnails → build_listing
+    from build_listing import listing_output_path
+
+    listing_path = listing_output_path(PRODUCT)
+    if not listing_path.exists():
+        missing.append(str(listing_path))
+
+    if PRODUCT.delivery_format == "pptx":
+        if "intro_deck" in PRODUCT.output_files:
+            path = PRODUCT.output_path("intro_deck")
+            if not path.exists():
+                missing.append(str(path))
+        if "room_deck_pattern" in PRODUCT.output_files:
+            for room in PRODUCT.rooms[1:]:
+                path = PRODUCT.room_deck_path(room["number"])
+                if not path.exists():
+                    missing.append(str(path))
+    else:
+        for path in expected_site_paths():
+            if not path.exists():
+                missing.append(str(path))
     return missing
+
+
+def find_missing_scene_stills() -> list[str]:
+    if getattr(PRODUCT, "challenge_layout", "card") != "scene_overlay":
+        return []
+    from image_paths import accepted_scene_still, is_valid_scene_png
+    from product import PRODUCT_ROOT
+    missing = []
+    for room in PRODUCT.rooms:
+        for ch in room["challenges"]:
+            path = accepted_scene_still(PRODUCT_ROOT, ch["id"])
+            if not is_valid_scene_png(path):
+                missing.append(str(path))
+    return missing
+
+
+def find_missing_hero_wide() -> list[str]:
+    if getattr(PRODUCT, "challenge_layout", "card") != "scene_overlay":
+        return []
+    from image_paths import accepted_hero_wide, is_valid_scene_png
+    from product import PRODUCT_ROOT
+    path = accepted_hero_wide(PRODUCT_ROOT)
+    if not is_valid_scene_png(path):
+        return [str(path)]
+    return []
+
+
+def find_site_secret_leaks() -> list[str]:
+    """Scan built site HTML/JS for answer keys, digit maps, or explanations."""
+    if PRODUCT.delivery_format != "google_site":
+        return []
+    root = PRODUCT.site_root()
+    if not root.is_dir():
+        return []
+
+    texts: list[tuple[str, str]] = []
+    for path in root.rglob("*"):
+        if path.suffix.lower() not in {".html", ".js", ".css"}:
+            continue
+        texts.append((str(path.relative_to(root)), path.read_text(encoding="utf-8")))
+
+    leaks = []
+    for room in PRODUCT.rooms:
+        for ch in room["challenges"]:
+            explanation = (ch.get("explanation") or "").strip()
+            if len(explanation) >= 12:
+                for rel, text in texts:
+                    if explanation in text:
+                        leaks.append(f"{rel}: explanation from challenge {ch['id']}")
+            digits = ch.get("digits") or {}
+            # Flag digit-map style payloads, not thematic room codes alone.
+            for letter, digit in digits.items():
+                needle = f'"{letter}": "{digit}"'
+                alt = f"'{letter}': '{digit}'"
+                for rel, text in texts:
+                    if needle in text or alt in text:
+                        leaks.append(f"{rel}: digit map entry for challenge {ch['id']}")
+            trail = "".join(c["answer"] for c in room["challenges"])
+            for rel, text in texts:
+                if f'data-answer="{trail}"' in text or f"answerTrail: \"{trail}\"" in text:
+                    leaks.append(f"{rel}: cleartext answer trail for room {room['number']}")
+    # de-dupe preserve order
+    seen = set()
+    out = []
+    for item in leaks:
+        if item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
 
 
 def main(argv: list[str] | None = None):
@@ -86,7 +195,7 @@ def main(argv: list[str] | None = None):
     parser.add_argument(
         "--post-build",
         action="store_true",
-        help="After a build, also verify every spec.output_files artifact exists on disk.",
+        help="After a build, also verify every required delivery artifact exists on disk.",
     )
     args = parser.parse_args(argv)
 
@@ -137,11 +246,11 @@ def main(argv: list[str] | None = None):
         )
 
     for room in rooms:
-        for ch in room['challenges']:
-            if not (0 <= ch['answer_idx'] < len(ch['choices'])):
+        for ch in room["challenges"]:
+            if not (0 <= ch["answer_idx"] < len(ch["choices"])):
                 errors.append(f"Challenge {ch['id']}: invalid answer_idx")
-            letter = ch['answer']
-            idx_letter = 'ABCD'[ch['answer_idx']] if ch['answer_idx'] < 4 else '?'
+            letter = ch["answer"]
+            idx_letter = "ABCD"[ch["answer_idx"]] if ch["answer_idx"] < 4 else "?"
             if letter != idx_letter:
                 errors.append(
                     f"Challenge {ch['id']}: answer {letter!r} vs idx letter {idx_letter!r}"
@@ -175,10 +284,31 @@ def main(argv: list[str] | None = None):
             for path in missing:
                 print(f"  - {path}")
             return 1
+        scene_missing = find_missing_scene_stills()
+        if scene_missing:
+            print("QA CHECK FAILED (missing or invalid scene stills):")
+            for path in scene_missing:
+                print(f"  - {path}")
+            return 1
+        hero_wide_missing = find_missing_hero_wide()
+        if hero_wide_missing:
+            print("QA CHECK FAILED (missing or invalid overlay index hero_wide):")
+            for path in hero_wide_missing:
+                print(f"  - {path}")
+            return 1
+        leaks = find_site_secret_leaks()
+        if leaks:
+            print("QA CHECK FAILED (site secret leak scan):")
+            for leak in leaks:
+                print(f"  - {leak}")
+            return 1
 
-    decks = deck_slide_counts()
-    total = combined_slide_count()
-    msg = f"QA OK — content consistent. Deck slide counts: {decks} (total {total} if joined)."
+    if PRODUCT.delivery_format == "pptx":
+        decks = deck_slide_counts()
+        total = combined_slide_count()
+        msg = f"QA OK — content consistent. Deck slide counts: {decks} (total {total} if joined)."
+    else:
+        msg = "QA OK — content consistent. delivery_format=google_site."
     if args.post_build:
         msg += " All output artifacts present."
     print(msg)

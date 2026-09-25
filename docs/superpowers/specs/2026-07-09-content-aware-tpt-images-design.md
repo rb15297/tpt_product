@@ -81,7 +81,7 @@ Do **not** auto-chain generate + accept in one command for normal use — the re
 ### 1. `image_prompts.py`
 
 - Exports `build_hero_prompt(product) -> str` (and later `build_room_prompt(product, room)`).
-- Locked **style preamble**: flat educational vector illustration; diverse elementary/middle students; science-lab / escape-room investigation; no photorealism; **no text, letters, numbers, logos, or watermarks in the image**.
+- Locked **style preamble**: flat educational vector illustration; diverse elementary/middle students; science-lab / escape-room investigation; no photorealism; **no students wearing headscarves, burkas, or hijabs**; **no text, letters, numbers, logos, or watermarks in the image**.
 - Product body: short_title/subtitle, tagline (sanitized), theme_icons (as subject cues, not emoji dump), room `preview_name` / `blurb` / `domain_label`.
 - **Must not** include answer keys, correct digits, or full challenge choice text that spoils answers. Challenge peek for overlays is selected in the thumbnail compositor from content, not painted by the model.
 

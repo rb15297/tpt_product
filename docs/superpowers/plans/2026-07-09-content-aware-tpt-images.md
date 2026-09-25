@@ -287,6 +287,7 @@ STYLE_PREAMBLE = (
     "diverse elementary and middle-school students investigating in a science-lab "
     "escape-room setting, collaborative problem-solving energy, no photorealism, "
     "no 3D render, no cinematic lighting. "
+    "No students wearing headscarves, burkas, or hijabs. "
     "Absolutely no text, letters, numbers, logos, watermarks, captions, or UI in the image."
 )
 

@@ -9,8 +9,10 @@ This matches what top-selling TPT products use.
 """
 from PIL import Image, ImageDraw, ImageFont
 import os
+from pathlib import Path
 
-from product import PRODUCT
+from image_paths import paths_for_root
+from product import PRODUCT, PRODUCT_ROOT
 
 
 def hex_to_rgb_tuple(h: str) -> tuple[int, int, int]:
@@ -92,6 +94,123 @@ def draw_centered_text(draw, text, y, font, fill, width):
     draw.text((x, y), text, font=font, fill=fill)
 
 
+def accepted_hero_path() -> Path | None:
+    path = paths_for_root(PRODUCT_ROOT)["accepted_hero"]
+    return path if path.exists() else None
+
+
+def _fit_cover(
+    img: Image.Image,
+    size: tuple[int, int],
+    *,
+    v_align: str = "center",
+) -> Image.Image:
+    """Scale+crop to fill size. v_align: center|top|bottom."""
+    tw, th = size
+    sw, sh = img.size
+    scale = max(tw / sw, th / sh)
+    nw, nh = int(sw * scale), int(sh * scale)
+    resized = img.resize((nw, nh), Image.LANCZOS)
+    left = (nw - tw) // 2
+    if v_align == "top":
+        top = 0
+    elif v_align == "bottom":
+        top = nh - th
+    else:
+        top = (nh - th) // 2
+    return resized.crop((left, top, left + tw, top + th))
+
+
+def _draw_bottom_scrim(img: Image.Image, band_height: int, top_alpha: int = 20, bottom_alpha: int = 200) -> None:
+    """Darken only the lower band so title text stays readable."""
+    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    w, h = img.size
+    y0 = max(h - band_height, 0)
+    for i, y in enumerate(range(y0, h)):
+        ratio = i / max(band_height - 1, 1)
+        a = int(top_alpha + (bottom_alpha - top_alpha) * ratio)
+        draw.line([(0, y), (w, y)], fill=(0, 0, 0, a))
+    base = img.convert("RGBA")
+    composed = Image.alpha_composite(base, overlay)
+    img.paste(composed.convert("RGB"))
+
+
+def _hero_title_lines() -> tuple[str, str]:
+    """Prefer short_title for hero overlays so more art stays visible."""
+    short = " ".join(str(PRODUCT.short_title or "").upper().split())
+    if short:
+        words = short.split()
+        mid = len(words) // 2 or 1
+        return " ".join(words[:mid]), " ".join(words[mid:])
+    return TITLE_TOP, TITLE_BOTTOM
+
+
+def composite_square_from_hero(hero: Image.Image) -> Image.Image:
+    w, h = 1200, 1200
+    img = _fit_cover(hero.convert("RGB"), (w, h))
+    band = 230
+    _draw_bottom_scrim(img, band_height=band, top_alpha=0, bottom_alpha=210)
+    draw = ImageDraw.Draw(img)
+
+    draw.rectangle([0, 0, w, 8], fill=COLORS["accent"])
+
+    title_a, title_b = _hero_title_lines()
+    y = h - band + 16
+
+    # Compact ESCAPE ROOM chip, grade line, then title
+    chip_w = 360
+    draw_rounded_rect(draw, [w // 2 - chip_w // 2, y, w // 2 + chip_w // 2, y + 48], 10, COLORS["accent"])
+    draw_centered_text(draw, "ESCAPE ROOM", y + 8, get_font(28, bold=True), COLORS["white"], w)
+
+    grade_line = f"{PRODUCT.grade} {PRODUCT.subject}"
+    draw_centered_text(draw, grade_line, y + 58, get_font(26, bold=False), COLORS["near_white"], w)
+
+    draw_centered_text(draw, title_a, y + 95, get_font(46, bold=True), COLORS["white"], w)
+    if title_b:
+        draw_centered_text(draw, title_b, y + 148, get_font(46, bold=True), COLORS["accent"], w)
+
+    draw.rectangle([0, h - 8, w, h], fill=COLORS["accent"])
+    return img
+
+
+def composite_wide_from_hero(hero: Image.Image) -> Image.Image:
+    w, h = 1920, 1080
+    # Top-align so kids' heads aren't cropped when squashing square → 16:9
+    img = _fit_cover(hero.convert("RGB"), (w, h), v_align="top")
+    band = 210
+    _draw_bottom_scrim(img, band_height=band, top_alpha=0, bottom_alpha=200)
+    draw = ImageDraw.Draw(img)
+
+    draw.rectangle([0, 0, w, 8], fill=COLORS["accent"])
+
+    title_a, title_b = _hero_title_lines()
+    title = f"{title_a} {title_b}".strip()
+    y = h - band + 24
+
+    draw_rounded_rect(draw, [60, y, 380, y + 48], 10, COLORS["accent"])
+    draw.text((85, y + 8), "ESCAPE ROOM", font=get_font(28, bold=True), fill=COLORS["white"])
+    draw.text(
+        (60, y + 58),
+        f"{PRODUCT.grade} {PRODUCT.subject}",
+        font=get_font(26, bold=False),
+        fill=COLORS["near_white"],
+    )
+    draw.text((60, y + 100), title, font=get_font(48, bold=True), fill=COLORS["white"])
+
+    draw.rectangle([0, h - 8, w, h], fill=COLORS["accent"])
+    return img
+
+
+def _warn_staging_unaccepted() -> None:
+    p = paths_for_root(PRODUCT_ROOT)
+    if p["staging_hero"].exists() and not p["accepted_hero"].exists():
+        print(
+            "WARNING: staging hero exists but not accepted — using color-block. "
+            "Run: python3 build_images.py --accept-images"
+        )
+
+
 def draw_science_decorations(draw, w, h, alpha_img=None):
     """Draw decorative science-themed geometric elements."""
     # Hexagons (molecules), circles (atoms), triangles (beakers)
@@ -129,6 +248,15 @@ def draw_science_decorations(draw, w, h, alpha_img=None):
 
 def build_square_cover():
     """Build the main 1200x1200 TPT product cover."""
+    hero_path = accepted_hero_path()
+    if hero_path is not None:
+        with Image.open(hero_path) as hero:
+            img = composite_square_from_hero(hero)
+        out = str(PRODUCT.output_path("thumbnail_square"))
+        img.save(out, quality=95)
+        print(f"Saved (hero composite): {out}")
+        return img
+
     w, h = 1200, 1200
     img = Image.new('RGB', (w, h), COLORS["bg_dark"])
     draw = ImageDraw.Draw(img)
@@ -170,22 +298,27 @@ def build_square_cover():
     draw.rectangle([0, strip_y, w, strip_y + 70], fill=(*COLORS["dark"], ))
     
     domain_colors = [COLORS["room1"], COLORS["room2"], COLORS["room3"], COLORS["room4"]]
+    n_rooms = max(1, len(PRODUCT.rooms))
+    n_challenges = sum(len(r.get("challenges") or []) for r in PRODUCT.rooms)
     
     font_domain = get_font(22, bold=True)
-    box_w = 240
-    total = box_w * 4 + 30 * 3
+    box_w = 240 if n_rooms > 1 else 420
+    gap = 30
+    total = box_w * n_rooms + gap * (n_rooms - 1)
     start_x = (w - total) // 2
     
     for i, room in enumerate(PRODUCT.rooms):
-        x = start_x + i * (box_w + 30)
-        draw_rounded_rect(draw, [x, strip_y + 10, x + box_w, strip_y + 58], 8, domain_colors[i])
+        x = start_x + i * (box_w + gap)
+        color = domain_colors[i] if i < len(domain_colors) else COLORS["primary"]
+        draw_rounded_rect(draw, [x, strip_y + 10, x + box_w, strip_y + 58], 8, color)
         draw_centered_text(draw, room["domain_label"], strip_y + 18, font_domain, COLORS["white"], x * 2 + box_w)
 
     # Feature badges
     badge_y = 600
+    room_badge = "1 Mini-Room" if n_rooms == 1 else f"{n_rooms} Themed Rooms"
     badges = [
-        ("14 Rigorous Questions", COLORS["success"]),
-        ("4 Themed Rooms", COLORS["primary"]),
+        (f"{n_challenges} Rigorous Questions", COLORS["success"]),
+        (room_badge, COLORS["primary"]),
         ("Answer Key Included", COLORS["accent"]),
     ]
     font_badge = get_font(24, bold=True)
@@ -215,10 +348,14 @@ def build_square_cover():
     draw_centered_text(draw, "WHAT'S INCLUDED:", inc_y + 15, font_inc_title, COLORS["accent"], w)
     
     font_inc = get_font(22, bold=False)
+    if PRODUCT.delivery_format == "google_site":
+        digital_line = "Print + Google Site twin (hosted student site)"
+    else:
+        digital_line = "Google Slides Digital Escape Room"
     items = [
-        "Google Slides Digital Escape Room (31 slides across 4 decks)",
-        "Printable PDF Version (11 pages)",
-        "Teacher Guide + Answer Key (7 pages)",
+        digital_line,
+        "Printable PDF Version",
+        "Teacher Guide + Answer Key",
         "Student Recording Sheet",
     ]
     check_font = get_font(22, bold=True)
@@ -250,6 +387,15 @@ def build_square_cover():
 
 def build_wide_preview():
     """Build a 1920x1080 wide preview banner."""
+    hero_path = accepted_hero_path()
+    if hero_path is not None:
+        with Image.open(hero_path) as hero:
+            img = composite_wide_from_hero(hero)
+        out = str(PRODUCT.output_path("thumbnail_preview"))
+        img.save(out, quality=95)
+        print(f"Saved (hero composite): {out}")
+        return img
+
     w, h = 1920, 1080
     img = Image.new('RGB', (w, h), COLORS["bg_dark"])
     draw = ImageDraw.Draw(img)
@@ -293,9 +439,16 @@ def build_wide_preview():
 
     # Feature list
     font_feat = get_font(26, bold=True)
+    n_rooms_wide = max(1, len(PRODUCT.rooms))
+    n_challenges_wide = sum(len(r.get("challenges") or []) for r in PRODUCT.rooms)
+    room_feat = (
+        f"1 Mini {PRODUCT.subject} Room"
+        if n_rooms_wide == 1
+        else f"{n_rooms_wide} Themed {PRODUCT.subject} Rooms"
+    )
     features = [
-        ("14 Rigorous, Three-Dimensional Questions", COLORS["success"]),
-        (f"4 Themed {PRODUCT.subject} Rooms", COLORS["primary"]),
+        (f"{n_challenges_wide} Rigorous Questions", COLORS["success"]),
+        (room_feat, COLORS["primary"]),
         ("Digital + Printable Versions", COLORS["accent"]),
         ("Answer Key + Teacher Guide", COLORS["room1"]),
         ("Student Recording Sheet", COLORS["room2"]),
@@ -363,19 +516,29 @@ def build_wide_preview():
     return img
 
 
-def build_thumbnail_small():
+def build_thumbnail_small(cover: Image.Image | None = None):
     """Build a smaller 600x600 thumbnail for social media / Pinterest."""
-    # Resize the square cover
-    cover = build_square_cover()
+    if cover is None:
+        cover = build_square_cover()
     thumb = cover.resize((600, 600), Image.LANCZOS)
     out = str(PRODUCT.output_path("thumbnail_small"))
     thumb.save(out, quality=95)
     print(f"Saved: {out}")
 
 
+def build_all():
+    _warn_staging_unaccepted()
+    cover = build_square_cover()
+    build_wide_preview()
+    build_thumbnail_small(cover)
+    # Listing copy is part of every product build (pptx and google_site).
+    from build_listing import write_listing_copy
+
+    listing_path = write_listing_copy(PRODUCT)
+    print(f"Saved: {listing_path}")
+
+
 if __name__ == "__main__":
     print("Building TPT product thumbnails...\n")
-    build_square_cover()
-    build_wide_preview()
-    build_thumbnail_small()
+    build_all()
     print("\nAll thumbnails created!")

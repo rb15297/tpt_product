@@ -10,20 +10,58 @@ import yaml
 
 from escape_room_content import ROOMS, TEACHER_NOTES
 
+_DEFAULT_IMAGES = {
+    "enabled": False,
+    "style": "flat_educational_hybrid",
+    "provider": "openai",
+    "hero_prompt_extra": "",
+}
+
+
+def _load_images(spec: dict) -> dict:
+    raw = spec.get("images") or {}
+    if not isinstance(raw, dict):
+        raise ValueError("product_spec.yaml images: must be a mapping")
+    out = dict(_DEFAULT_IMAGES)
+    out.update({k: raw[k] for k in _DEFAULT_IMAGES if k in raw})
+    out["enabled"] = bool(out["enabled"])
+    out["style"] = str(out["style"])
+    out["provider"] = str(out["provider"])
+    out["hero_prompt_extra"] = str(out.get("hero_prompt_extra") or "")
+    return out
+
+
 PRODUCT_ROOT = Path(__file__).resolve().parent
 _SPEC_PATH = PRODUCT_ROOT / "product_spec.yaml"
+
+_ALLOWED_DELIVERY_FORMATS = frozenset({"pptx", "google_site"})
+_ALLOWED_CHALLENGE_LAYOUTS = frozenset({"card", "scene_overlay"})
+
+
+def _load_challenge_layout(spec: dict) -> str:
+    raw = spec.get("challenge_layout")
+    if raw in (None, ""):
+        return "card"
+    layout = str(raw)
+    if layout not in _ALLOWED_CHALLENGE_LAYOUTS:
+        raise ValueError(
+            f"product_spec.yaml challenge_layout must be one of "
+            f"{sorted(_ALLOWED_CHALLENGE_LAYOUTS)}, got {layout!r}"
+        )
+    return layout
 
 _REQUIRED_TOP_LEVEL = [
     "title", "subtitle", "short_title", "tagline", "grade", "subject",
     "standards_framework", "standards_list", "pe_strip", "theme_icons", "emoji_prefix",
     "colors", "output_dir", "output_files", "copyright_year",
-    "copyright_text", "seo",
+    "copyright_text", "seo", "delivery_format",
 ]
-_REQUIRED_OUTPUT_FILES = [
-    "intro_deck", "room_deck_pattern", "teacher_guide",
-    "recording_sheet", "printable", "thumbnail_square",
-    "thumbnail_preview", "thumbnail_small",
+_SHARED_OUTPUT_FILES = [
+    "teacher_guide", "recording_sheet", "printable",
+    "thumbnail_square", "thumbnail_preview", "thumbnail_small",
 ]
+_PPTX_OUTPUT_FILES = ["intro_deck", "room_deck_pattern"]
+_SITE_OUTPUT_FILES = ["site_dir"]
 
 
 @dataclass(frozen=True)
@@ -45,8 +83,12 @@ class Product:
     copyright_year: int
     copyright_text: str
     seo: dict
+    delivery_format: str
+    google_site_url: str
     rooms: list = field(repr=False)
     teacher_notes: dict = field(repr=False)
+    images: dict = field(default_factory=lambda: dict(_DEFAULT_IMAGES))
+    challenge_layout: str = "card"
     master_code: str = ""
 
     def output_path(self, key: str) -> Path:
@@ -57,15 +99,41 @@ class Product:
         pattern = self.output_files["room_deck_pattern"]
         return self.output_dir / pattern.format(n=n)
 
+    def site_root(self) -> Path:
+        """Root directory for the static Google Site HTML pack."""
+        return self.output_dir / self.output_files["site_dir"]
+
 
 def _validate(spec: dict) -> None:
     """Fail loudly at import time if the spec is missing required fields."""
     missing = [k for k in _REQUIRED_TOP_LEVEL if k not in spec]
     if missing:
         raise ValueError(f"product_spec.yaml missing required fields: {missing}")
-    missing_files = [k for k in _REQUIRED_OUTPUT_FILES if k not in spec["output_files"]]
+
+    fmt = spec["delivery_format"]
+    if fmt not in _ALLOWED_DELIVERY_FORMATS:
+        raise ValueError(
+            f"product_spec.yaml delivery_format must be one of "
+            f"{sorted(_ALLOWED_DELIVERY_FORMATS)}, got {fmt!r}"
+        )
+
+    out = spec.get("output_files") or {}
+    required_files = list(_SHARED_OUTPUT_FILES)
+    if fmt == "pptx":
+        required_files.extend(_PPTX_OUTPUT_FILES)
+    else:
+        required_files.extend(_SITE_OUTPUT_FILES)
+    missing_files = [k for k in required_files if k not in out]
     if missing_files:
         raise ValueError(f"product_spec.yaml output_files missing: {missing_files}")
+
+    if fmt == "google_site":
+        url = spec.get("google_site_url", "")
+        if not isinstance(url, str) or not url.strip():
+            raise ValueError(
+                "product_spec.yaml google_site_url is required when "
+                "delivery_format is google_site"
+            )
 
 
 def _load() -> Product:
@@ -92,8 +160,12 @@ def _load() -> Product:
         copyright_year=int(spec["copyright_year"]),
         copyright_text=spec["copyright_text"],
         seo=dict(spec["seo"]),
+        delivery_format=spec["delivery_format"],
+        google_site_url=str(spec.get("google_site_url") or ""),
         rooms=list(ROOMS),
         teacher_notes=dict(TEACHER_NOTES),
+        images=_load_images(spec),
+        challenge_layout=_load_challenge_layout(spec),
         master_code=master_code,
     )
 
