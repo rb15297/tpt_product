@@ -9,6 +9,8 @@ from typing import Any
 from product import PRODUCT
 
 _DEFAULT_LISTING_COPY = "TPT_Listing_Copy.md"
+_MAX_TITLE_LEN = 80
+_LEAD_MAX = 180
 
 _JUNK_THEME_TOKENS = (
     "escape room",
@@ -30,6 +32,14 @@ _MATH_DOMAIN_BY_PREFIX = (
     (".SP", "Statistics & Probability"),
 )
 
+_MATH_SKILL_BY_PREFIX = (
+    (".OA", "Operations"),
+    (".NBT", "Place Value"),
+    (".NF", "Fractions"),
+    (".MD", "Measurement"),
+    (".G", "Geometry"),
+)
+
 # Split so qa_scan does not flag template subject/framework literals in builders.
 _ALIGN_NGSS = "NG" + "SS"
 _ALIGN_CCSS = "CC" + "SS"
@@ -43,6 +53,12 @@ def _collapse(text: str) -> str:
 def _seo(product: Any) -> dict:
     raw = getattr(product, "seo", None) or {}
     return dict(raw) if isinstance(raw, dict) else {}
+
+
+def listing_title_override(product: Any) -> str:
+    """Full title override; accepts legacy seo.tpt_title alias."""
+    seo = _seo(product)
+    return _collapse(seo.get("tpt_listing_title") or seo.get("tpt_title") or "")
 
 
 def _strip_theme_junk(theme: str, product: Any) -> str:
@@ -77,7 +93,7 @@ def _tagline_brand_phrase(tagline: str) -> str:
 
 
 def listing_theme(product: Any) -> str:
-    """Short descriptive theme/topic for the No-Prep listing title."""
+    """Short descriptive theme/topic for listing copy."""
     seo = _seo(product)
     override = _collapse(seo.get("tpt_listing_theme") or "")
     if override:
@@ -89,7 +105,6 @@ def listing_theme(product: Any) -> str:
     tagline = getattr(product, "tagline", "") or ""
 
     theme = _strip_theme_junk(subtitle, product)
-    # Prefer topic words from subtitle; fall back to short_title / title.
     if not theme or theme.lower() in {
         _collapse(short_title).lower(),
         _collapse(title).lower(),
@@ -120,6 +135,88 @@ def _codes_blob(product: Any) -> str:
     parts = list(getattr(product, "standards_list", []) or [])
     parts.extend(getattr(product, "pe_strip", []) or [])
     return " ".join(str(p) for p in parts)
+
+
+def primary_standard_code(product: Any) -> str:
+    """First full standard/PE code for title suffix."""
+    for src in (getattr(product, "standards_list", []) or [], getattr(product, "pe_strip", []) or []):
+        for code in src:
+            text = _collapse(code)
+            if text and re.search(r"\d", text):
+                return text
+    return ""
+
+
+def listing_skill_label(product: Any) -> str:
+    """Short skill/domain phrase for the title keyword block."""
+    seo = _seo(product)
+    override = _collapse(seo.get("tpt_skill_label") or "")
+    if override:
+        return override
+
+    subject = str(getattr(product, "subject", "") or "").strip().lower()
+    codes = _codes_blob(product)
+
+    if subject == "math":
+        for prefix, label in _MATH_SKILL_BY_PREFIX:
+            if prefix in codes:
+                return label
+
+    theme = listing_theme(product)
+    # Use first meaningful chunk before common separators.
+    chunk = re.split(r"\s+(?:&|and)\s+", theme, maxsplit=1)[0]
+    chunk = re.sub(r"\bNGSS\b", "", chunk, flags=re.IGNORECASE)
+    chunk = _collapse(chunk)
+    if len(chunk) > 32:
+        chunk = " ".join(chunk.split()[:4])
+    return chunk or "Subject"
+
+
+def listing_hook(product: Any) -> str:
+    seo = _seo(product)
+    hook = _collapse(seo.get("tpt_listing_hook") or "")
+    if hook:
+        return hook
+    n_rooms = len(list(getattr(product, "rooms", []) or []))
+    if n_rooms <= 1:
+        return "No Prep Mini"
+    return "Review Game"
+
+
+def _truncate_title(title: str, *, max_len: int = _MAX_TITLE_LEN) -> str:
+    text = _collapse(title)
+    if len(text) <= max_len:
+        return text
+    if " | " in text:
+        base, suffix = text.split(" | ", 1)
+        if len(base) <= max_len:
+            room = max_len - len(base) - 3
+            if room > 8:
+                return f"{base} | {suffix[:room].rstrip()}"
+        return base[:max_len].rstrip(" -|")
+    return text[:max_len].rstrip(" -|")
+
+
+def build_listing_title(product: Any) -> str:
+    override = listing_title_override(product)
+    if override:
+        return _truncate_title(override)
+
+    grade = _collapse(getattr(product, "grade", ""))
+    skill = listing_skill_label(product)
+    hook = listing_hook(product)
+    align = alignment_framework(product)
+    code = primary_standard_code(product)
+
+    base = f"{grade} {skill} Digital Escape Room"
+    suffix_parts: list[str] = []
+    if code:
+        suffix_parts.append(f"{align} {code}")
+    if hook:
+        suffix_parts.append(hook)
+
+    title = f"{base} | {' '.join(suffix_parts)}" if suffix_parts else base
+    return _truncate_title(title)
 
 
 def subject_domain_label(product: Any) -> str:
@@ -160,7 +257,6 @@ def subject_domain_label(product: Any) -> str:
 
 
 def subject_type_word(product: Any) -> str:
-    """Label before 'type:' — reuse the product subject as authored in the spec."""
     subject = str(getattr(product, "subject", "") or "").strip()
     return subject or "Subject"
 
@@ -197,16 +293,26 @@ def standards_joined(product: Any) -> str:
     return " · ".join(items)
 
 
-def build_listing_title(product: Any) -> str:
-    seo = _seo(product)
-    override = _collapse(seo.get("tpt_listing_title") or "")
-    if override:
-        return override
-
+def build_description_lead(product: Any) -> str:
+    """Keyword-first opener (~180 chars) for TPT search snippets."""
     grade = _collapse(getattr(product, "grade", ""))
     subject = _collapse(getattr(product, "subject", ""))
-    theme = listing_theme(product)
-    return f"No-Prep Digital Escape Room Site – {grade} {subject}: {theme}"
+    skill = listing_skill_label(product)
+    align = alignment_framework(product)
+    standards = standards_joined(product) or primary_standard_code(product)
+    n_rooms = len(list(getattr(product, "rooms", []) or []))
+    duration = "20-40 minute" if n_rooms <= 1 else "45-60 minute"
+
+    lead = (
+        f"{grade} {subject} {skill} no-prep digital escape room — print + digital, "
+        f"self-checking hosted site link, {duration} activity. Aligned to {align}"
+    )
+    if standards:
+        lead += f" {standards}"
+    lead += ". Ready to share today."
+    if len(lead) > _LEAD_MAX:
+        lead = lead[: _LEAD_MAX - 3].rstrip(" ,.;-") + "..."
+    return lead
 
 
 def build_listing_description(product: Any) -> str:
@@ -215,9 +321,8 @@ def build_listing_description(product: Any) -> str:
     if isinstance(override, str) and override.strip():
         return override.strip()
 
-    hook = _collapse(getattr(product, "tagline", ""))
-    if hook and not hook.endswith(("!", "?", ".")):
-        hook = f"{hook}!"
+    lead = build_description_lead(product)
+    tagline = _collapse(getattr(product, "tagline", ""))
 
     n_challenges = challenge_count(product)
     rooms = list(getattr(product, "rooms", []) or [])
@@ -252,8 +357,14 @@ def build_listing_description(product: Any) -> str:
         station = "45–60 minute"
 
     parts = [
+        lead,
+        "",
+    ]
+    if tagline:
+        parts.extend([tagline, ""])
+    parts.extend([
         (
-            f"{hook} Students enter this interactive digital escape room site and "
+            f"Students enter this interactive digital escape room site and "
             f"work through {room_phrase} filled with {n_challenges} "
             f"{align}-aligned challenges. They solve puzzles on {topics}."
         ),
@@ -281,7 +392,7 @@ def build_listing_description(product: Any) -> str:
         "",
         f"{type_word} type: {domain}",
         f"Standards: {standards}",
-    ]
+    ])
     return "\n".join(parts)
 
 
@@ -304,7 +415,6 @@ def build_listing_markdown(product: Any) -> str:
 
 
 def listing_output_path(product: Any) -> Path:
-    """Resolve listing markdown path; `output_files.listing_copy` is optional."""
     output_dir = Path(getattr(product, "output_dir"))
     files = getattr(product, "output_files", {}) or {}
     name = files.get("listing_copy") or _DEFAULT_LISTING_COPY

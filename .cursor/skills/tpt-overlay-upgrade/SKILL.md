@@ -54,13 +54,12 @@ Work in `~/tpt_productN`.
    - `unlock_still: unlock-room{n}.png`
    - `unlock_video: unlock-room{n}.mp4` (reserved; copy only if the file exists)
    Keep every challenge id, prompt, choices, digits, answer, and room code.
-   Add `scene_prompts.py` with `index_hero_wide_prompt()`, `unlock_locked_prompt(n)`, and `copy_unlock_poster_placeholder()` (see an upgraded SKU such as `~/tpt_product6`).
-4. **Art** (do not GenerateImage unlocked-door stills — the human supplies unlock MP4s):
-   - Copy existing `room{n}.png` → `assets/generated/accepted/scenes/{n}A.png` … `{n}D.png` (normalize 1280×720 RGB PNG). Generate room interiors only when `room{n}.png` is missing.
+   Add `scene_prompts.py` with `index_hero_wide_prompt()` (see an upgraded SKU such as `~/tpt_product6`). Do not add an unlock-image prompt.
+4. **Art** (do not GenerateImage unlock stills — the human supplies unlock MP4s):
+   - Copy existing `room{n}.png` → `assets/generated/accepted/scenes/{n}A.png` … `{n}D.png` (normalize 1280×720 RGB PNG), or call `copy_room_still_to_challenges`. This upgrade keeps art that already shipped. New products do not use this copy. They follow the escape-room skill: one wooden tray, then `build_tray_edit_prompt` with the room still as the reference. Generate room interiors here only when `room{n}.png` is missing.
    - GenerateImage **one overlay index hero** (`hero_wide.png`, 16:9): prompt from `image_prompts.build_index_hero_wide_prompt(PRODUCT)` (or `scene_prompts.index_hero_wide_prompt()`); reference `hero_square.png` + `room1.png`; left two-thirds busy, **quiet right third** for frosted pane; normalize to 1280×720 RGB. Do **not** reuse `hero_square.png` or center-crop for the overlay index.
-   - GenerateImage **four locked unlock stills** (`unlock-locked-room1.png` … `room4.png`) via `scene_prompts.unlock_locked_prompt(n)` (`flat_educational_hybrid`, no text/UI).
-   - **Poster placeholder:** copy each locked still to `unlock-room{n}.png` (same pixels — no second GenerateImage). Used as video poster and still-only fallback until `unlock-room{n}.mp4` exists.
-   - Typical queue SKU: **5** GenerateImage calls (hero_wide + 4 locked unlock). Max **9** if room scene stills must also be generated.
+   - **Unlock posters:** copy `scenes/{n}D.png` onto both `unlock-room{n}.png` and `unlock-locked-room{n}.png`. Same pixels. Do not GenerateImage a locked still or an unlocked-door still. Those files are the video poster and the still shown until `unlock-room{n}.mp4` exists.
+   - Typical queue SKU: **1** GenerateImage call (`hero_wide`) when room stills already exist. Add room stills only when `room{n}.png` is missing. Do not add four unlock generations.
 5. Build + QA:
 
 ```bash
@@ -76,6 +75,10 @@ On failure: do not deploy; do not start another SKU; report the error.
    - `unlock-room1.mp4` … `unlock-room4.mp4`
    - `final.mp4`
    Then **stop**.
+
+## Video generation
+
+Every unlock and finale video prompt must include: no children wearing headscarves, burkas, or hijabs; hair stays uncovered. Do not depict those coverings on any student. If a generated clip adds one, reject it and regenerate. Same rule as stills.
 
 ## Videos (later pass, after human says files are ready)
 

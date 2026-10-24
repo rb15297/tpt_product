@@ -15,11 +15,11 @@ Listing-only SKU (no sixth scaffolded escape room). Paste into TPT after zipping
 
 ## TPT title
 
-3rd Grade Math Escape Room Bundle - Full Year Multiplication Fractions Area Geometry
+3rd Grade Math Digital Escape Room Bundle | Full Year CCSS No Prep
 
 ## Short description (preview)
 
-Five no-prep digital escape rooms covering every Grade 3 CCSS math domain - Operations & Algebraic Thinking, Base Ten, Fractions, Measurement & Data, and Geometry. Self-paced Google Site links, printable PDFs, teacher guides, and recording sheets. Topic language works for TEKS / B.E.S.T. / SOL classrooms too.
+3rd Grade Math no-prep digital escape room bundle — five full-domain games (Operations, Place Value, Fractions, Measurement, Geometry). Print + digital, self-checking hosted site links, teacher guides, and recording sheets. Works for TEKS / B.E.S.T. / SOL classrooms too.
 
 ## Long description
 

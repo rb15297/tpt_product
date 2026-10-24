@@ -12,12 +12,34 @@ import os
 from delivery_copy import (
     PPTX_CHALLENGE_FOOTER,
     PPTX_HOW_TO_LINES,
+    all_rooms_unlock_line,
     mission_blurb,
 )
 from product import PRODUCT
 
 ROOMS = PRODUCT.rooms
 COLORS = PRODUCT.colors
+
+def room_is_last(room: dict, rooms: list) -> bool:
+    """True when this room is the last one in the product, whatever the count."""
+    return bool(rooms) and room.get("number") == rooms[-1].get("number")
+
+
+def room_code_box_layout(
+    n_rooms: int,
+    slide_width: float = 10.0,
+    margin: float = 0.35,
+    gap: float = 0.12,
+) -> list[tuple[float, float]]:
+    """Return (x, width) in inches for each room-code box on the final slide."""
+    n = int(n_rooms)
+    if n < 1:
+        return []
+    usable = slide_width - 2 * margin
+    gap_total = gap * (n - 1)
+    box_w = (usable - gap_total) / n
+    return [(margin + i * (box_w + gap), box_w) for i in range(n)]
+
 
 def hex_to_rgb(hex_str):
     return RGBColor(int(hex_str[:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
@@ -303,7 +325,11 @@ def build_room_code_slide(prs, room):
                  room["code"], font_size=48, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
 
     # Status message
-    msg = "✅ If it matches → this room passes!" if room["number"] < 4 else "✅ If it matches → head to FINAL UNLOCK!"
+    msg = (
+        "✅ If it matches → head to FINAL UNLOCK!"
+        if room_is_last(room, ROOMS)
+        else "✅ If it matches → this room passes!"
+    )
     add_text_box(slide, Inches(1), Inches(4.33), Inches(8), Inches(0.45),
                  msg, font_size=15, bold=True, color="success", alignment=PP_ALIGN.CENTER)
 
@@ -313,7 +339,11 @@ def build_room_code_slide(prs, room):
                  font_size=12, color="accent2", alignment=PP_ALIGN.CENTER)
 
     # Footer
-    next_text = f"➡️ Proceed to Room {room['number']+1}!" if room["number"] < 4 else "➡️ Proceed to FINAL UNLOCK!"
+    next_text = (
+        "➡️ Proceed to FINAL UNLOCK!"
+        if room_is_last(room, ROOMS)
+        else f"➡️ Proceed to Room {room['number']+1}!"
+    )
     add_shape(slide, Inches(0), Inches(6.8), Inches(10), Inches(0.7), room_color)
     add_text_box(slide, Inches(0.5), Inches(6.85), Inches(9), Inches(0.5),
                  next_text, font_size=16, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
@@ -333,22 +363,22 @@ def build_final_unlock_slide(prs):
                  font_size=30, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
 
     # Instructions
-    add_text_box(slide, Inches(1), Inches(1.5), Inches(8), Inches(0.8),
-                 "Enter the codes from ALL FOUR ROOMS to unlock the lab!",
+    n_rooms = len(ROOMS)
+    add_text_box(slide, Inches(0.4), Inches(1.5), Inches(9.2), Inches(0.8),
+                 all_rooms_unlock_line(n_rooms),
                  font_size=20, color="primary_light", alignment=PP_ALIGN.CENTER)
 
-    # Code boxes for each room
-    room_labels = [f"{r['icon']} Room {r['number']}" for r in ROOMS]
-    room_codes = [r["code"] for r in ROOMS]
-    room_cs = [r["color"] for r in ROOMS]
-
-    for i in range(4):
-        x = 0.5 + (i * 2.35)
-        add_shape(slide, Inches(x), Inches(2.6), Inches(2.1), Inches(1.2), COLORS[room_cs[i]])
-        add_text_box(slide, Inches(x), Inches(2.65), Inches(2.1), Inches(0.4),
-                     room_labels[i], font_size=12, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
-        add_text_box(slide, Inches(x), Inches(3.0), Inches(2.1), Inches(0.6),
-                     room_codes[i], font_size=28, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
+    # Code boxes for each room. Width follows the room count so five codes fit.
+    boxes = room_code_box_layout(n_rooms)
+    label_size = 12 if n_rooms <= 4 else 10
+    code_size = 28 if n_rooms <= 4 else 20
+    for room, (x, box_w) in zip(ROOMS, boxes):
+        add_shape(slide, Inches(x), Inches(2.6), Inches(box_w), Inches(1.2), COLORS[room["color"]])
+        add_text_box(slide, Inches(x), Inches(2.65), Inches(box_w), Inches(0.4),
+                     f"{room['icon']} Room {room['number']}",
+                     font_size=label_size, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
+        add_text_box(slide, Inches(x), Inches(3.0), Inches(box_w), Inches(0.6),
+                     room["code"], font_size=code_size, bold=True, color="bg_white", alignment=PP_ALIGN.CENTER)
 
     # Master code
     add_shape(slide, Inches(1.5), Inches(4.3), Inches(7), Inches(1.2), COLORS["success"])

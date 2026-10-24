@@ -122,6 +122,14 @@ def test_scaffold_supports_grade_and_subject_override(fake_home, monkeypatch):
     assert spec["subject"] == "SEL"
 
 
+def test_scaffold_enables_answer_shuffle(fake_home, monkeypatch):
+    s = _import_scaffold(monkeypatch)
+    new_path = s.scaffold(fake_home, "Shuffle Ready")
+    spec = yaml.safe_load((new_path / "product_spec.yaml").read_text())
+    assert spec["answer_shuffle"]["enabled"] is True
+    assert isinstance(spec["answer_shuffle"]["seed"], int)
+
+
 def test_scaffold_replaces_pe_strip_with_todo(fake_home, monkeypatch):
     """pe_strip carries science NGSS codes by default; scaffold must blank it out
     so a non-NGSS product can't silently ship with the wrong standards strip.

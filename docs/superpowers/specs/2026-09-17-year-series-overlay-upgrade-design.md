@@ -149,7 +149,7 @@ Do not add `tries` or hotspot coordinates. Keep every challenge `id`, `prompt`, 
 
 ## Assets
 
-All stills: real PNG, 1280×720 RGB. Reject JPEG bytes named `.png`. Normalize with Pillow (same helpers as overlay QA). No text, logos, or UI in art. Style: `flat_educational_hybrid`, `provider: cursor_grok`. GenerateImage prompts from a per-product `scene_prompts.py` (create if missing): one prompt per room interior (when not copied from existing `room{n}.png`), one locked unlock per room. **Do not** GenerateImage `unlock-room{n}.png` — copy `unlock-locked-room{n}.png` to `unlock-room{n}.png` after normalize. That file is the video poster and still-only fallback; the human-supplied unlock MP4 is the real “door open” moment.
+All stills: real PNG, 1280×720 RGB. Reject JPEG bytes named `.png`. Normalize with Pillow (same helpers as overlay QA). No text, logos, or UI in art. Style: `flat_educational_hybrid`, `provider: cursor_grok`. GenerateImage prompts from a per-product `scene_prompts.py` (create if missing): one prompt per room interior (when not copied from existing `room{n}.png`), one locked unlock per room. **Do not** GenerateImage `unlock-room{n}.png` — copy `unlock-locked-room{n}.png` to `unlock-room{n}.png` after normalize. That file is the video poster and still-only fallback; the human-supplied unlock MP4 is the real “door open” moment. Unlock and finale video prompts must say: no children wearing headscarves, burkas, or hijabs; hair stays uncovered. Reject and regenerate a clip that adds one.
 
 Room stills show that room’s setting with objects grounded (not floating). Locked unlock stills show the lock closed on the same lab layout as the room challenge art.
 

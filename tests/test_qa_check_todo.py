@@ -65,12 +65,12 @@ TEACHER_NOTES = {"setup_time": "5m", "activity_time": "30m",
     (tmp_path / "escape_room_content.py").write_text(rooms_src)
 
     repo_root = Path(__file__).resolve().parents[1]
-    for f in ("product.py", "qa_check.py", "qa_scan.py"):
+    for f in ("product.py", "answer_shuffle.py", "qa_check.py", "qa_scan.py"):
         shutil.copy(repo_root / f, tmp_path / f)
 
     monkeypatch.syspath_prepend(str(tmp_path))
     import sys
-    for mod in ("product", "escape_room_content", "qa_check", "qa_scan"):
+    for mod in ("product", "escape_room_content", "answer_shuffle", "qa_check", "qa_scan"):
         sys.modules.pop(mod, None)
 
 

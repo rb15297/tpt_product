@@ -6,6 +6,7 @@ Build PDF files for the escape room:
 """
 from fpdf import FPDF
 
+from delivery_copy import TPT_REVIEW_ASK, all_rooms_unlock_line, master_code_blanks
 from product import PRODUCT
 
 ROOMS = PRODUCT.rooms
@@ -377,6 +378,12 @@ def build_teacher_guide():
         "Follow up with targeted practice on missed standards",
     ])
 
+    # --- Leave a Review (always last section) ---
+    if pdf.get_y() > 230:
+        pdf.add_page()
+    pdf.section_title("Leave a Review")
+    pdf.body_text(TPT_REVIEW_ASK)
+
     out = str(PRODUCT.output_path("teacher_guide"))
     pdf.output(out)
     print(f"Saved: {out} ({pdf.page_no()} pages)")
@@ -464,7 +471,7 @@ def build_recording_sheet():
     pdf.set_fill_color(*SUCCESS)
     pdf.set_text_color(*WHITE)
     pdf.set_font('Helvetica', 'B', 14)
-    pdf.cell(0, 10, "  MASTER OVERRIDE CODE:   _______ - _______ - _______ - _______", new_x="LMARGIN", new_y="NEXT", fill=True)
+    pdf.cell(0, 10, "  MASTER OVERRIDE CODE:   " + master_code_blanks(len(ROOMS)), new_x="LMARGIN", new_y="NEXT", fill=True)
     pdf.ln(5)
 
     pdf.set_text_color(*GRAY_HEADER)
@@ -613,7 +620,7 @@ def build_printable_version():
     pdf.ln(10)
     pdf.set_font('Helvetica', '', 13)
     pdf.set_text_color(*GRAY_LABEL)
-    pdf.cell(0, 8, "Enter the codes from ALL FOUR rooms to escape the lab!", new_x="LMARGIN", new_y="NEXT", align='C')
+    pdf.cell(0, 8, all_rooms_unlock_line(len(ROOMS)), new_x="LMARGIN", new_y="NEXT", align='C')
     pdf.ln(10)
 
     for room in ROOMS:
@@ -627,7 +634,7 @@ def build_printable_version():
     pdf.set_fill_color(*SUCCESS)
     pdf.set_text_color(*WHITE)
     pdf.set_font('Helvetica', 'B', 14)
-    pdf.cell(0, 12, "  MASTER CODE:   _______ - _______ - _______ - _______", new_x="LMARGIN", new_y="NEXT", fill=True, align='C')
+    pdf.cell(0, 12, "  MASTER CODE:   " + master_code_blanks(len(ROOMS)), new_x="LMARGIN", new_y="NEXT", fill=True, align='C')
 
     out = str(PRODUCT.output_path("printable"))
     pdf.output(out)

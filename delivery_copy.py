@@ -1,7 +1,8 @@
-"""Shared pedagogy copy for slide and site builders.
+"""Shared pedagogy copy for slide, site, and PDF builders.
 
 PPTX path keeps teacher digit check-in. Google Site path is self-paced
-(hashed letter-trail unlock). Builders import strings from here so tone
+(hashed letter-trail unlock). Teacher Guide closer lives here so the TPT
+review ask stays consistent. Builders import strings from here so tone
 stays aligned where the formats overlap.
 """
 
@@ -29,6 +30,19 @@ def site_how_to_time(n_rooms: int) -> str:
         "You have 45-60 minutes to escape. "
         "Read every answer choice before deciding!"
     )
+
+
+def all_rooms_unlock_line(n_rooms: int) -> str:
+    """Final-unlock instruction. Room count follows len(ROOMS)."""
+    n = max(int(n_rooms), 1)
+    noun = "room" if n == 1 else "rooms"
+    return f"Enter the codes from all {n} {noun} to unlock the lab!"
+
+
+def master_code_blanks(n_rooms: int) -> str:
+    """One blank per room for the printable master-code line."""
+    n = max(int(n_rooms), 1)
+    return " - ".join("_______" for _ in range(n))
 
 
 def site_unlock_prompt(is_last_room: bool) -> str:
@@ -82,3 +96,11 @@ SITE_UNLOCK_PROMPT = site_unlock_prompt(False)
 
 SITE_UNLOCK_FAIL = "Not yet — check your answers and try again."
 SITE_UNLOCK_SUCCESS = "Room unlocked!"
+
+# Teacher Guide closer — last section of every Teacher Guide PDF
+TPT_REVIEW_ASK = (
+    "Enjoyed this escape room? If this resource saved you prep time, "
+    "please leave a quick review on Teachers Pay Teachers. Your feedback "
+    "helps other teachers find no-prep digital escape rooms. Thank you "
+    "for supporting classroom-ready science and math games."
+)

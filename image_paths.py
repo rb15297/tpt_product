@@ -101,3 +101,20 @@ def normalize_scene_png(src: Path, dest: Path) -> None:
 
 def accepted_hero_wide(product_root: Path) -> Path:
     return paths_for_root(product_root)["accepted"] / HERO_WIDE_FILENAME
+
+
+def copy_room_still_to_challenges(
+    product_root: Path, n: int, letters: str = "ABCD"
+) -> list[Path]:
+    """Copy one accepted room still onto every challenge id in that room."""
+    from image_prompts import challenge_ids_for_room
+
+    src = accepted_room(product_root, n)
+    if not src.is_file():
+        raise FileNotFoundError(src)
+    written: list[Path] = []
+    for challenge_id in challenge_ids_for_room(n, letters):
+        dest = accepted_scene_still(product_root, challenge_id)
+        normalize_scene_png(src, dest)
+        written.append(dest)
+    return written

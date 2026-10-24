@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Literacy Escape Room Series — Plan Brief</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1E293B;
+      --electric: #0EA5E9;
+      --caution: #F59E0B;
+      --cream: #F8FAFC;
+      --mint: #14B8A6;
+    }
+    body { background: linear-gradient(160deg, #e0f2fe 0%, #f8fafc 45%, #ecfdf5 100%); color: var(--ink); }
+    .hero-band { background: linear-gradient(120deg, #1E293B 0%, #0EA5E9 55%, #14B8A6 100%); }
+    .sku-card { border-left: 4px solid var(--electric); }
+    .sku-mini { border-left-color: var(--mint); }
+    .phase2 { opacity: 0.92; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="hero-band text-white px-6 py-10 shadow-lg">
+    <p class="text-sm uppercase tracking-widest opacity-80">TPT Product Studio · Stage 1.5 · Selected Rank #3</p>
+    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold mt-2 leading-snug">AI Literacy Escape Room Series</h1>
+    <p class="mt-3 max-w-3xl text-lg opacity-95">
+      Opens a new subject lane: responsible AI literacy as five grade listings (4th through 8th), each a hosted Google Site escape.
+      <strong>No live student AI accounts</strong> — printable AI-output cards and static site text only.
+    </p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <span class="badge badge-lg bg-white/20 border-0 text-white">Grades 4–8</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">ISTE + ELA crosswalk</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">1 flagship + 3 minis</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">Competition: LOW</span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold" style="color:var(--ink)">Why this line</h2>
+      <ul class="mt-3 text-sm list-disc ml-5 space-y-2">
+        <li><strong>Lowest competition</strong> in Oct 2026 research — almost no CCSS/ISTE-aligned hosted escape rooms for AI literacy.</li>
+        <li><strong>Teacher demand:</strong> TPT 2026 AI trend + Common Sense AI guidance; 43% of teens unclear on school AI rules.</li>
+        <li><strong>Store gap:</strong> Fun Stop is math/science heavy. This opens ELA / library / advisory / computer lab without competing with shipped SKUs.</li>
+        <li><strong>Safety differentiator:</strong> Pre-written "bot answer" cards — critical thinking without ChatGPT accounts or privacy risk.</li>
+        <li><strong>Format fit:</strong> Same Google Site + scene overlay engine as shipped math/science lines.</li>
+      </ul>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm border-2" style="border-color:var(--caution)">
+      <h2 class="text-xl font-bold">Recommendation</h2>
+      <p class="mt-2">
+        Ship one grade at a time. Inside that grade, ship <strong>01 The Prompt That Went Wrong</strong> first, then three <strong>$6.99 minis</strong> if sell-through warrants a grade bundle (~$24.99).
+        Grade 4 names a supporting reason (RI.4.8). Grade 5 matches a reason to its point (RI.5.8). Grade 6 separates supported from unsupported claims (RI.6.8). Grade 7 checks relevance and sufficiency (RI.7.8). Grade 8 cuts evidence that can be true and still off-topic (RI.8.8).
+      </p>
+      <p class="mt-3 text-sm opacity-80">
+        Handoffs live in <code>docs/plans/ai-literacy-skus/grade-4/</code> through <code>grade-8/</code>. The old grades 4-8 band files in that folder root are retired.
+        Design spec: <code>docs/superpowers/specs/2026-10-04-ai-literacy-escape-series-design.md</code>.
+        Nothing scaffolds until you name a SKU.
+      </p>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold mb-3">Lineup at a glance</h2>
+      <svg viewBox="0 0 720 200" width="100%" role="img" aria-labelledby="lineup-title">
+        <title id="lineup-title">One flagship then three optional minis</title>
+        <rect x="20" y="60" width="160" height="80" rx="8" class="fill-white" stroke="#0EA5E9" stroke-width="3"/>
+        <text x="100" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#1E293B">01 Flagship</text>
+        <text x="100" y="115" text-anchor="middle" font-size="11" fill="#475569">4 rooms · $8.99</text>
+        <text x="210" y="105" font-size="20" fill="#94A3B8">→</text>
+        <rect x="240" y="70" width="130" height="60" rx="6" fill="#F0FDFA" stroke="#14B8A6" stroke-width="2"/>
+        <text x="305" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#1E293B">02 Bot or Not</text>
+        <text x="305" y="112" text-anchor="middle" font-size="10" fill="#64748B">$6.99 mini</text>
+        <rect x="390" y="70" width="130" height="60" rx="6" fill="#F0FDFA" stroke="#14B8A6" stroke-width="2"/>
+        <text x="455" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#1E293B">03 Cite or Toss</text>
+        <text x="455" y="112" text-anchor="middle" font-size="10" fill="#64748B">$6.99 mini</text>
+        <rect x="540" y="70" width="160" height="60" rx="6" fill="#F0FDFA" stroke="#14B8A6" stroke-width="2"/>
+        <text x="620" y="95" text-anchor="middle" font-size="12" font-weight="600" fill="#1E293B">04 Bias Mini</text>
+        <text x="620" y="112" text-anchor="middle" font-size="10" fill="#64748B">$6.99 mini</text>
+        <text x="360" y="175" text-anchor="middle" font-size="11" fill="#64748B">Bundle listing ~$24.99 after all four ship (about 30% off)</text>
+      </svg>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold">SKU details</h2>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">1. The Prompt That Went Wrong</h3>
+          <span class="badge badge-outline">Ship first · 4 rooms · $8.99</span>
+        </div>
+        <p class="text-sm mt-1">Full AI literacy · Spark Lab research hub (answer bot glitch)</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> AI Literacy Digital Escape Room | Spot Hallucinations Fix Prompts</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> ISTE 1.2 · ISTE 1.3 · RI.6.8 · RI.7.8 · W.6.8</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Room 1 — Glitch Gallery: spot invented facts in bot answer cards</li>
+          <li>Room 2 — Hallucination Hunt: find the unsupported claim in a bot paragraph</li>
+          <li>Room 3 — Prompt Repair Bay: pick the best rewrite of vague prompts</li>
+          <li>Room 4 — Cite or Toss Desk: triage sources for a research project</li>
+        </ul>
+        <p class="mt-2 text-sm"><strong>Teacher PDF extra:</strong> AI Output Card Pack (printable mirrors of site stems)</p>
+        <p class="mt-2 text-sm break-words"><strong>Tags:</strong> AI literacy escape room, digital citizenship, hallucination, prompt writing, source credibility, media literacy, ISTE, grades 4-8</p>
+        <p class="mt-2 text-xs opacity-70">Slug: the-prompt-that-went-wrong · Handoff: ai-literacy-skus/01-the-prompt-that-went-wrong.md</p>
+      </article>
+
+      <article class="sku-card sku-mini phase2 bg-white rounded-xl p-5 shadow-sm">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">2. Bot or Not Mini</h3>
+          <span class="badge badge-outline">Phase 2 · 1 room · $6.99</span>
+        </div>
+        <p class="text-sm mt-1">Detect AI-style vs human writing · Spark Lab inbox scanner</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> AI Literacy Mini Escape Room | Bot or Not Writing Clues</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> ISTE 1.2 · ISTE 1.3 · RI.6.8</p>
+        <p class="mt-2 text-sm">1 room × 4 locks: generic tone, missing specifics, repetitive structure, overly perfect grammar</p>
+        <p class="mt-2 text-xs opacity-70">Slug: bot-or-not-mini · Handoff: ai-literacy-skus/02-bot-or-not-mini.md</p>
+      </article>
+
+      <article class="sku-card sku-mini phase2 bg-white rounded-xl p-5 shadow-sm">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">3. Cite or Toss Mini</h3>
+          <span class="badge badge-outline">Phase 2 · 1 room · $6.99</span>
+        </div>
+        <p class="text-sm mt-1">Source credibility triage · Spark Lab citation desk</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> Media Literacy Mini Escape Room | Cite or Toss Sources</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> ISTE 1.3 · RI.6.8 · RI.7.8 · W.6.8</p>
+        <p class="mt-2 text-sm">1 room × 4 locks: author, date, evidence, purpose checklist on four source cards</p>
+        <p class="mt-2 text-xs opacity-70">Slug: cite-or-toss-mini · Handoff: ai-literacy-skus/03-cite-or-toss-mini.md</p>
+      </article>
+
+      <article class="sku-card sku-mini phase2 bg-white rounded-xl p-5 shadow-sm">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">4. Bias in the Training Data Mini</h3>
+          <span class="badge badge-outline">Phase 2 · 1 room · $6.99</span>
+        </div>
+        <p class="text-sm mt-1">Algorithmic bias basics · Spark Lab dataset vault (grades 6–8 focus)</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> AI Bias Mini Escape Room | Training Data Fairness</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> ISTE 1.2 · ISTE 1.3</p>
+        <p class="mt-2 text-sm">1 room × 4 locks: missing/uneven training examples — no demographic stereotypes</p>
+        <p class="mt-2 text-xs opacity-70">Slug: bias-in-the-training-data-mini · Handoff: ai-literacy-skus/04-bias-in-the-training-data-mini.md</p>
+      </article>
+
+      <article class="rounded-xl p-5 shadow-sm text-white" style="background:#1E293B">
+        <h3 class="font-bold text-lg">Bundle (listing only, after SKUs ship)</h3>
+        <p class="mt-1">AI Literacy Escape Room Bundle — Grades 4–8 · <strong>~$24.99</strong></p>
+        <p class="mt-2 text-sm opacity-90">$8.99 + 3 × $6.99 = $29.96. ~$24.99 is about 17% off. Package flagship + three minis like other year bundles — no mega-room scaffold.</p>
+      </article>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">Content &amp; safety rules (all SKUs)</h2>
+      <ul class="mt-3 text-sm list-disc ml-5 space-y-2">
+        <li><strong>No live AI:</strong> Pre-written printable cards and static site text only.</li>
+        <li>4 distinct digits per room; room <code>code</code> = correct digit sequence.</li>
+        <li>Passages ≤ ~150 words; school-safe topics (science fair, book report, kid news).</li>
+        <li><code>challenge_layout: scene_overlay</code>, images on, flat_educational_hybrid style.</li>
+        <li>Art: slate + electric blue + amber — <strong>no purple AI glow, no ChatGPT logos</strong>.</li>
+        <li>Scaffold from <code>~/tpt_product</code>; one agent per handoff; update PRODUCTS.md per folder.</li>
+      </ul>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold mb-3">Build one SKU</h2>
+      <pre class="text-xs bg-slate-100 p-4 rounded-lg overflow-x-auto">Build the AI literacy escape room using only
+~/tpt_product/docs/plans/ai-literacy-skus/grade-6/01-the-prompt-that-went-wrong.md
+and the tpt-escape-room-template skill. Do not build other SKUs.</pre>
+    </section>
+
+    <section class="rounded-xl p-6 border-2 border-dashed bg-white" style="border-color:var(--electric)">
+      <h2 class="text-xl font-bold">Approve / Revise</h2>
+      <p class="mt-2 text-sm">Approve to lock the line and allow scaffolding <strong>01 only</strong> when you name it. Minis 02–04 stay phase 2 until flagship ships.</p>
+      <p class="mt-2 text-sm opacity-80">Status: <strong>Awaiting approval</strong></p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button" class="btn text-white border-0" style="background:var(--ink)">Approve series plan</button>
+        <button type="button" class="btn btn-outline" style="border-color:var(--electric); color:var(--ink)">Request revisions</button>
+      </div>
+      <p class="mt-4 text-xs opacity-60">Artifact: docs/plans/ai-literacy-escape-series-plan.html</p>
+    </section>
+  </main>
+</body>
+</html>

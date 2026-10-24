@@ -1,5 +1,7 @@
 """Build image-generation prompts from PRODUCT (no I/O, no API calls)."""
 
+import re
+
 STYLE_ID = "flat_educational_hybrid"
 
 STYLE_PREAMBLE = (
@@ -30,7 +32,7 @@ def build_hero_prompt(product) -> str:
     extra = str(images.get("hero_prompt_extra") or "").strip()
     rooms = list(getattr(product, "rooms", []) or [])
     room_bits = []
-    for room in rooms[:4]:
+    for room in rooms:
         name = room.get("preview_name") or room.get("name") or f"Room {room.get('number')}"
         domain = room.get("domain_label") or ""
         blurb = " ".join(str(room.get("blurb") or "").split())
@@ -79,7 +81,7 @@ def build_index_hero_wide_prompt(product) -> str:
     extra = str(images.get("hero_prompt_extra") or "").strip()
     rooms = list(getattr(product, "rooms", []) or [])
     room_bits = []
-    for room in rooms[:4]:
+    for room in rooms:
         name = room.get("preview_name") or room.get("name") or f"Room {room.get('number')}"
         domain = room.get("domain_label") or ""
         blurb = " ".join(str(room.get("blurb") or "").split())
@@ -151,6 +153,81 @@ def build_celebration_prompt(product) -> str:
         "Square or slightly wide composition, warm triumphant lighting, no fireworks letters, draw no text yourself.",
     ]
     return " ".join(p for p in parts if p)
+
+
+class ScenePromptError(ValueError):
+    """A scene prompt asked the image model to redraw a counted outcome."""
+
+
+_DIGIT = re.compile(r"\d")
+_NUMBER_WORD = re.compile(
+    r"\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|"
+    r"thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b",
+    re.IGNORECASE,
+)
+
+ROOM_STILL_LOCK = (
+    "One establishing shot of a single room. Lock the camera, the students, "
+    "and the large props. Show the kind of activity. Leave every count, "
+    "equation, and answer in the question pane. "
+    "Put one plain wooden tray in the left two-thirds. That tray holds a "
+    "single placeholder object. Later edits replace only that object. "
+    "Wide 16:9. Main action in the LEFT two-thirds; keep the RIGHT third "
+    "quieter for a frosted question pane."
+)
+
+CHALLENGE_EDIT_LOCK = (
+    "Match the reference image EXACTLY: same camera, same students, same "
+    "large props, same palette. Change only the one prop described below, "
+    "on the wooden tray in the left two-thirds. Do not redraw the room. "
+    "Absolutely no text, letters, numbers, logos, watermarks, or UI."
+)
+
+
+def _place_line(text: str, label: str) -> str:
+    cleaned = " ".join(str(text or "").split())
+    if not cleaned:
+        raise ScenePromptError(f"{label} is empty")
+    if _DIGIT.search(cleaned) or _NUMBER_WORD.search(cleaned):
+        raise ScenePromptError(
+            f"{label} must not include counts or numerals; the question pane holds the numbers"
+        )
+    return cleaned
+
+
+def challenge_ids_for_room(n: int, letters: str = "ABCD") -> list[str]:
+    """Challenge still ids that share one room image (1A–1D, 2A–2D, ...)."""
+    room = int(n)
+    if room < 1:
+        raise ScenePromptError(f"Room number must be positive, got {n!r}")
+    if not letters or any(len(letter) != 1 or not letter.isalpha() for letter in letters):
+        raise ScenePromptError(f"Challenge letters must be single letters, got {letters!r}")
+    return [f"{room}{letter.upper()}" for letter in letters]
+
+
+def build_room_still_prompt(setting: str) -> str:
+    """One locked establishing shot. Each clue then edits the tray object."""
+    place = _place_line(setting, "Room still")
+    return " ".join((STYLE_PREAMBLE, ROOM_STILL_LOCK, f"Room: {place}."))
+
+
+def build_challenge_edit_prompt(prop_delta: str) -> str:
+    """Edit the room still. Pass that still as the reference image. One prop, no counts."""
+    delta = _place_line(prop_delta, "Prop edit")
+    return " ".join((CHALLENGE_EDIT_LOCK, f"Prop change: {delta}."))
+
+
+def build_tray_edit_prompt(placeholder: str, replacement: str, unchanged: str) -> str:
+    """Swap the one object on the wooden tray. Pass the room still as the reference image."""
+    slot = _place_line(placeholder, "Tray placeholder")
+    prop = _place_line(replacement, "Tray replacement")
+    keep = _place_line(unchanged, "Unchanged parts")
+    delta = (
+        f"On the wooden tray only, replace the {slot} with {prop}. "
+        f"Leave the tray, {keep}, and the quiet right wall unchanged"
+    )
+    return build_challenge_edit_prompt(delta)
 
 
 def build_final_prompt(product) -> str:

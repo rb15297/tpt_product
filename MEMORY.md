@@ -37,8 +37,13 @@ python3 qa_check.py --post-build   # requires listing copy + other artifacts
    `python3 ~/tpt_drive_publish/publish_to_drive.py .` from the product folder.
    Not part of the default build `&&` chain. See escape-room skill.
 6. **TPT listing draft (ask after Drive):** after Drive succeeds, agent asks if
-   ready; on yes run `~/tpt_listing_publish` (CDP create-draft + Drive folder
-   attach). Human still clicks Submit/Publish. See escape-room skill.
+   ready; on yes run `~/tpt_listing_publish` via **CDP Chrome only**
+   (`start-chrome-cdp` → `TPT_LISTING_CDP=… create-draft`). Do **not** use
+   `login` + default Playwright browser — Google Drive OAuth rejects it
+   ("browser may not be secure"). Agent fills form fields; human attaches Drive
+   folder and clicks Submit/Publish if attach fails or for final review. Camp
+   Sum Quest (`tpt_product41`) shipped listing this way (2026-09-27). See
+   escape-room skill.
 
 ### google_site preference (always — Unit 1 / product8 pattern)
 
@@ -46,8 +51,16 @@ Do **not** treat image gen or hosting as optional for Sites products. Follow
 `.cursor/skills/tpt-escape-room-template` (Google Site mandatory chain):
 
 1. Spec: `images.enabled: true`, `provider: cursor_grok`, `style: flat_educational_hybrid`
-2. Generate hero + room1–4 + celebration + final via Cursor GenerateImage; accept to
-   `assets/generated/accepted/`
+2. Generate hero + one establishing still per room (`room1.png` through `roomN.png`,
+   N = `len(ROOMS)`) + celebration + final via Cursor GenerateImage; accept to
+   `assets/generated/accepted/`. For `scene_overlay`, that still shows one wooden
+   tray holding a placeholder. Each clue is an edit of it: `build_tray_edit_prompt`
+   with the room file as the reference image, swapping only the tray object to
+   match the question. Do not copy one still onto every clue. Do not write a new
+   full scene per clue.
+   Unlock posters are not a separate generation. Copy `scenes/{n}D.png` onto
+   `unlock-room{n}.png` and `unlock-locked-room{n}.png`. The human supplies
+   the unlock videos.
 3. `python3 build_sites.py && python3 build_pdfs.py && python3 build_thumbnails.py && python3 qa_check.py --post-build`
    (`build_thumbnails.py` also writes `output/TPT_Listing_Copy.md`; `build_sites.py` embeds
    rooms/celebration/final when accepted files exist)
@@ -63,7 +76,7 @@ New-idea research/planning → `tpt-product-studio`, then hand off to
 
 ## Content rules (escape rooms)
 
-- Year-series rooms: **4 rooms × 4 challenges** (uniform 4-digit codes).
+- Room count follows **`len(ROOMS)`**. Grades 3–5 year series stay **4 rooms × 4 challenges**. Grade 6 Maple Creek Lockdown uses **5 rooms × 4 challenges**. A 5-room spec defines `colors.room5`; do not require `room5` on 4-room products.
 - Seasonal / sub-plan **minis**: **1 room × 4 challenges** (same digit rules).
 - Each challenge: choices A–D with **4 distinct digits**; room `code` = sequence of
   correct-answer digits. Listing copy and site pacing follow `len(ROOMS)`.
@@ -74,6 +87,11 @@ New-idea research/planning → `tpt-product-studio`, then hand off to
   for non-science products.
 - Put titles, colors, copyright, filenames in **spec**; challenges/codes in **content**.
   Build scripts only: `from product import PRODUCT`.
+- Teacher Guide PDF always ends with a **Leave a Review** section
+  (`delivery_copy.TPT_REVIEW_ASK`). Do not drop this closer.
+- New scaffolds enable **answer shuffle** (`answer_shuffle.enabled: true` + date seed).
+  `PRODUCT` load remaps letters so no correct letter appears more than twice per room.
+  Author in natural order; bump `seed` only to re-roll. Template demo stays unshuffled.
 
 ## Hard rules
 

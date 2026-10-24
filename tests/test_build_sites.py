@@ -69,7 +69,7 @@ TEACHER_NOTES = {"setup_time": "5m", "activity_time": "30m",
                  "differentiation": {"struggling": [], "advanced": []}}
 ''')
     repo = Path(__file__).resolve().parents[1]
-    for f in ("product.py", "build_sites.py", "delivery_copy.py", "image_paths.py"):
+    for f in ("product.py", "answer_shuffle.py", "build_sites.py", "delivery_copy.py", "image_paths.py"):
         shutil.copy(repo / f, tmp_path / f)
     monkeypatch.syspath_prepend(str(tmp_path))
     _reload_site_modules()
@@ -77,7 +77,7 @@ TEACHER_NOTES = {"setup_time": "5m", "activity_time": "30m",
 
 def _reload_site_modules():
     import sys
-    for mod in ("product", "escape_room_content", "build_sites", "delivery_copy", "image_paths"):
+    for mod in ("product", "escape_room_content", "answer_shuffle", "build_sites", "delivery_copy", "image_paths"):
         sys.modules.pop(mod, None)
 
 

@@ -41,6 +41,9 @@ COLORS = {
     "room3":         hex_to_rgb_tuple(PRODUCT.colors["room3"]),
     "room4":         hex_to_rgb_tuple(PRODUCT.colors["room4"]),
 }
+for _room_key, _room_hex in PRODUCT.colors.items():
+    if isinstance(_room_key, str) and _room_key.startswith("room") and _room_key not in COLORS:
+        COLORS[_room_key] = hex_to_rgb_tuple(_room_hex)
 
 # Two-line title derived from PRODUCT.subtitle: split words in half, uppercase top/bottom halves.
 _title_words = PRODUCT.subtitle.upper().split()
@@ -246,6 +249,72 @@ def draw_science_decorations(draw, w, h, alpha_img=None):
             draw.ellipse([pos[0]-r, pos[1]-r, pos[0]+r, pos[1]+r], fill=color[:3])
 
 
+def domain_strip_layout(
+    n_rooms: int,
+    width: int = 1200,
+    edge: int = 40,
+) -> list[tuple[int, int]]:
+    """Return (x, box_w) for each domain chip. The row stays inside [0, width]."""
+    n = int(n_rooms)
+    if n < 1:
+        return []
+    gap = 30 if n <= 4 else 16
+    if n <= 1:
+        box_w = 420
+    elif n <= 4:
+        box_w = 240
+    else:
+        usable = width - 2 * edge
+        box_w = (usable - gap * (n - 1)) // n
+    total = box_w * n + gap * (n - 1)
+    start_x = (width - total) // 2
+    if start_x < 0 or start_x + total > width:
+        gap = 12
+        usable = width - 2 * edge
+        box_w = max(1, (usable - gap * (n - 1)) // n)
+        total = box_w * n + gap * (n - 1)
+        start_x = max(0, (width - total) // 2)
+    return [(start_x + i * (box_w + gap), box_w) for i in range(n)]
+
+
+def wide_room_card_boxes(
+    n_rooms: int,
+    right_x: int,
+    card_w: int = 380,
+) -> list[tuple[int, int, int, int]]:
+    """Return (x, y, w, h) for each room card on the wide banner.
+
+    More than four rooms uses shorter cards so the last row clears the watermark.
+    """
+    n = int(n_rooms)
+    cols = 2
+    if n > 4:
+        card_h = 118
+        row_gap = 10
+        col_gap = 12
+    else:
+        card_h = 200
+        row_gap = 20
+        col_gap = 15
+    cw = card_w // 2
+    boxes = []
+    for i in range(n):
+        row = i // cols
+        col = i % cols
+        cx = right_x + col * (cw + col_gap)
+        cy = 50 + row * (card_h + row_gap)
+        boxes.append((cx, cy, cw, card_h))
+    return boxes
+
+
+def wide_watermark_y(n_rooms: int, card_boxes: list[tuple[int, int, int, int]]) -> int:
+    """Y of the TEST PREP watermark. Four-room banners keep the original 520."""
+    if int(n_rooms) <= 4 or not card_boxes:
+        return 520
+    cards_bottom = max(y + h for _, y, _, h in card_boxes)
+    return cards_bottom + 8
+
+
 def build_square_cover():
     """Build the main 1200x1200 TPT product cover."""
     hero_path = accepted_hero_path()
@@ -297,19 +366,14 @@ def build_square_cover():
     strip_y = 490
     draw.rectangle([0, strip_y, w, strip_y + 70], fill=(*COLORS["dark"], ))
     
-    domain_colors = [COLORS["room1"], COLORS["room2"], COLORS["room3"], COLORS["room4"]]
     n_rooms = max(1, len(PRODUCT.rooms))
     n_challenges = sum(len(r.get("challenges") or []) for r in PRODUCT.rooms)
-    
+
     font_domain = get_font(22, bold=True)
-    box_w = 240 if n_rooms > 1 else 420
-    gap = 30
-    total = box_w * n_rooms + gap * (n_rooms - 1)
-    start_x = (w - total) // 2
-    
-    for i, room in enumerate(PRODUCT.rooms):
-        x = start_x + i * (box_w + gap)
-        color = domain_colors[i] if i < len(domain_colors) else COLORS["primary"]
+    strip_boxes = domain_strip_layout(n_rooms, width=w)
+
+    for room, (x, box_w) in zip(PRODUCT.rooms, strip_boxes):
+        color = COLORS.get(room["color"], COLORS["primary"])
         draw_rounded_rect(draw, [x, strip_y + 10, x + box_w, strip_y + 58], 8, color)
         draw_centered_text(draw, room["domain_label"], strip_y + 18, font_domain, COLORS["white"], x * 2 + box_w)
 
@@ -460,33 +524,29 @@ def build_wide_preview():
 
     # Right side - Room preview cards (40% of width)
     right_x = left_w + 40
-    card_w = 380
-    card_h = 200
-    
-    font_room = get_font(24, bold=True)
-    font_room_desc = get_font(18, bold=False)
-    
-    for i, room in enumerate(PRODUCT.rooms):
+    card_boxes = wide_room_card_boxes(n_rooms_wide, right_x)
+    compact_cards = n_rooms_wide > 4
+    font_room = get_font(18 if compact_cards else 24, bold=True)
+    font_room_desc = get_font(14 if compact_cards else 18, bold=False)
+    desc_step = 18 if compact_cards else 28
+    title_dy = 8 if compact_cards else 15
+    desc_dy = 32 if compact_cards else 55
+
+    for room, (cx, cy, cw, ch) in zip(PRODUCT.rooms, card_boxes):
         preview_name = f"Room {room['number']}: {room['preview_name']}"
-        color = COLORS[room["color"]]
+        color = COLORS.get(room["color"], COLORS["primary"])
         desc = room["blurb"]
-        row = i // 2
-        col = i % 2
-        cx = right_x + col * (card_w // 2 + 15)
-        cy = 50 + row * (card_h + 20)
-        cw = card_w // 2
-        ch = card_h
-        
         draw_rounded_rect(draw, [cx, cy, cx + cw, cy + ch], 12, color)
-        draw.text((cx + 15, cy + 15), preview_name, font=font_room, fill=COLORS["white"])
+        draw.text((cx + 10, cy + title_dy), preview_name, font=font_room, fill=COLORS["white"])
         lines = desc.split('\n')
         for j, line in enumerate(lines):
-            draw.text((cx + 15, cy + 55 + j * 28), line, font=font_room_desc, fill=COLORS["white"])
+            draw.text((cx + 10, cy + desc_dy + j * desc_step), line, font=font_room_desc, fill=COLORS["white"])
 
-    # "TEST PREP" large watermark in right area
+    # "TEST PREP" watermark sits under the cards when there are more than four rooms.
+    watermark_y = wide_watermark_y(n_rooms_wide, card_boxes)
     font_watermark = get_font(48, bold=True)
-    draw.text((right_x + 20, 520), "TEST PREP", font=font_watermark, fill=COLORS["accent"])
-    draw.text((right_x + 20, 580), "READY!", font=font_watermark, fill=COLORS["accent"])
+    draw.text((right_x + 20, watermark_y), "TEST PREP", font=font_watermark, fill=COLORS["accent"])
+    draw.text((right_x + 20, watermark_y + 60), "READY!", font=font_watermark, fill=COLORS["accent"])
 
     # File format badges at bottom right
     badge_y = h - 120

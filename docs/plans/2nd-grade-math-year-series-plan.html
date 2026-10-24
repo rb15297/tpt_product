@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2nd Grade Math Escape Room Series — Plan Brief</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #243028;
+      --forest: #2F6B4F;
+      --honey: #C47B2B;
+      --cream: #F4EFE4;
+      --accent-dark: #8C5A16;
+    }
+    body { background: linear-gradient(160deg, #e7f0e8 0%, #f4efe4 48%, #e4efe8 100%); color: var(--ink); }
+    .hero-band { background: linear-gradient(120deg, #243028 0%, #2F6B4F 58%, #3d8a64 100%); }
+    .sku-card { border-left: 4px solid var(--forest); }
+    svg text { font-family: ui-sans-serif, system-ui, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="hero-band text-white px-6 py-10 shadow-lg">
+    <p class="text-sm uppercase tracking-widest opacity-80">TPT Product Studio · Stage 1.5</p>
+    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold mt-2 leading-snug">2nd Grade Math Escape Room Series</h1>
+    <p class="mt-3 max-w-3xl text-lg opacity-95">
+      Six unit-depth Google Site escape rooms covering Grade 2 CCSS math, then a year-long bundle listing.
+      Same workflow as the shipped 3rd, 4th, and 5th grade math lines. Nothing is scaffolded until this brief is approved.
+    </p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <span class="badge badge-lg bg-white/20 border-0 text-white">Grade 2</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">CCSS-M · 6 SKUs</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">Google Site</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">~30 min each</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">$8.99 each</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">Bundle ~$39.99</span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold" style="color:var(--forest)">Goal</h2>
+      <p class="mt-2">
+        Add a <strong>2nd grade math product line</strong> that a teacher can buy unit by unit across the year,
+        then as one full-year bundle. Each SKU is a no-prep, self-checking hosted escape room plus teacher PDFs.
+      </p>
+      <p class="mt-3 text-sm">
+        <strong>Current catalog:</strong> 3rd grade math is shipped (5 SKUs, bundle listing ready at $33.99).
+        4th and 5th grade math series are shipped except two geometry closers already planned.
+        <strong>No 2nd grade math SKU exists</strong> in PRODUCTS.md. Highest scaffold folder today is <code>tpt_product40</code>.
+        The next folder number is whatever <code>scaffold_new_product.py</code> prints. Do not reserve a number in this brief.
+      </p>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm border-2" style="border-color:var(--honey)">
+      <h2 class="text-xl font-bold">Recommendation</h2>
+      <p class="mt-2">
+        Ship <strong>6 separate Google Site escape rooms</strong>: 2.OA, 2.NBT place value, 2.NBT add and subtract,
+        length plus data, time and money, and geometry equal shares. Then list a
+        <strong>Full Year Bundle</strong> at about <strong>$39.99</strong> (same price shape as the 4th grade 6-SKU bundle).
+        Topic-first listing titles. Story names stay on the cover.
+      </p>
+      <p class="mt-3 text-sm">
+        Build <strong>Camp Sum Quest (2.OA) first</strong>. It matches early-fall pacing (today is late September 2026):
+        word problems within 100, facts within 20, odd and even, and arrays as repeated addition.
+      </p>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">Why six rooms, not four domains</h2>
+      <p class="mt-2 text-sm mb-4">Grade 2 has four CCSS domains. Place value and operations, and length versus clocks and coins, are each too wide for one 16-challenge room.</p>
+      <figure>
+        <figcaption class="text-sm font-semibold mb-2">How four domains become six SKUs</figcaption>
+        <svg viewBox="0 0 720 300" width="100%" role="img" aria-labelledby="split-title">
+          <title id="split-title">Four Grade 2 domains split into six escape rooms</title>
+          <style>
+            .box { fill: #fff; stroke: #2F6B4F; stroke-width: 2; }
+            .sku { fill: #F4EFE4; stroke: #C47B2B; stroke-width: 2; }
+            .label { fill: #243028; font-size: 14px; font-weight: 700; }
+            .sub { fill: #243028; font-size: 12px; }
+            .edge { stroke: #2F6B4F; stroke-width: 2; fill: none; }
+          </style>
+          <rect id="dom-oa" class="box" x="16" y="16" width="200" height="52" rx="8"><title>2.OA</title></rect>
+          <text class="label" x="28" y="48">2.OA</text>
+          <rect id="dom-nbt" class="box" x="16" y="88" width="200" height="52" rx="8"><title>2.NBT</title></rect>
+          <text class="label" x="28" y="120">2.NBT</text>
+          <rect id="dom-md" class="box" x="16" y="160" width="200" height="52" rx="8"><title>2.MD</title></rect>
+          <text class="label" x="28" y="192">2.MD</text>
+          <rect id="dom-g" class="box" x="16" y="232" width="200" height="52" rx="8"><title>2.G</title></rect>
+          <text class="label" x="28" y="264">2.G</text>
+
+          <path id="edge-oa" class="edge" d="M216 42 H280" />
+          <path id="edge-nbt-a" class="edge" d="M216 104 C260 104, 260 42, 300 42" />
+          <path id="edge-nbt-b" class="edge" d="M216 124 C260 124, 260 98, 300 98" />
+          <path id="edge-md-a" class="edge" d="M216 176 C260 176, 260 154, 300 154" />
+          <path id="edge-md-b" class="edge" d="M216 196 C260 196, 260 210, 300 210" />
+          <path id="edge-g" class="edge" d="M216 258 H300" />
+
+          <rect id="sku-1" class="sku" x="300" y="16" width="400" height="48" rx="8"><title>SKU 1 Camp Sum Quest</title></rect>
+          <text class="label" x="314" y="36">1. Camp Sum Quest</text>
+          <text class="sub" x="314" y="54">Word problems, facts, odd/even, arrays</text>
+
+          <rect id="sku-2" class="sku" x="300" y="72" width="400" height="40" rx="8"><title>SKU 2 Block Tower Quest</title></rect>
+          <text class="label" x="314" y="97">2. Block Tower Quest</text>
+
+          <rect id="sku-3" class="sku" x="300" y="118" width="400" height="40" rx="8"><title>SKU 3 Express Sum Quest</title></rect>
+          <text class="label" x="314" y="143">3. Express Sum Quest</text>
+
+          <rect id="sku-4" class="sku" x="300" y="168" width="400" height="40" rx="8"><title>SKU 4 Trail Measure Quest</title></rect>
+          <text class="label" x="314" y="193">4. Trail Measure Quest</text>
+
+          <rect id="sku-5" class="sku" x="300" y="214" width="400" height="40" rx="8"><title>SKU 5 Lemonade Stand Quest</title></rect>
+          <text class="label" x="314" y="239">5. Lemonade Stand Quest</text>
+
+          <rect id="sku-6" class="sku" x="300" y="260" width="400" height="28" rx="8"><title>SKU 6 Pizza Party Quest</title></rect>
+          <text class="label" x="314" y="279">6. Pizza Party Quest</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold">Choose the lineup</h2>
+      <p class="text-sm">Pick one. The gold border is the recommendation. Queue the answer, then press Send in Lavish.</p>
+      <form id="lineup-form" data-lavish-question="lineup" class="space-y-3">
+        <label class="flex gap-3 items-start bg-white rounded-xl p-4 shadow-sm border-2 cursor-pointer min-w-0" style="border-color:var(--honey)">
+          <input class="mt-1 radio radio-sm" type="radio" name="lineup" value="six-sku" checked />
+          <span class="min-w-0">
+            <span class="font-bold">A. Six SKUs · recommended</span>
+            <span class="badge badge-sm ml-2" style="background:var(--honey); color:#fff; border:0">$8.99 · bundle ~$39.99</span>
+            <span class="block text-sm mt-1">OA, place value, add/subtract within 1000, length and graphs, time and money, equal shares. Matches the 4th grade series depth. Six builds before the bundle.</span>
+          </span>
+        </label>
+        <label class="flex gap-3 items-start bg-white rounded-xl p-4 shadow-sm cursor-pointer min-w-0">
+          <input class="mt-1 radio radio-sm" type="radio" name="lineup" value="four-domain" />
+          <span class="min-w-0">
+            <span class="font-bold">B. Four domain rooms</span>
+            <span class="badge badge-outline badge-sm ml-2">$8.99 · bundle ~$26.99</span>
+            <span class="block text-sm mt-1">One room each for OA, NBT, MD, and G. Faster to ship. Each room has to skim major work. Closer to the existing 4-domain Google Forms bundles already on TPT.</span>
+          </span>
+        </label>
+        <label class="flex gap-3 items-start bg-white rounded-xl p-4 shadow-sm cursor-pointer min-w-0">
+          <input class="mt-1 radio radio-sm" type="radio" name="lineup" value="five-md-joined" />
+          <span class="min-w-0">
+            <span class="font-bold">C. Five SKUs, measurement kept together</span>
+            <span class="badge badge-outline badge-sm ml-2">$8.99 · bundle ~$33.99</span>
+            <span class="block text-sm mt-1">Same as A, except length, graphs, time, and money share one SKU. That room is overcrowded. Time and money lose their own search title.</span>
+          </span>
+        </label>
+        <label class="flex gap-3 items-start bg-white rounded-xl p-4 shadow-sm cursor-pointer min-w-0">
+          <input class="mt-1 radio radio-sm" type="radio" name="lineup" value="pilot-oa" />
+          <span class="min-w-0">
+            <span class="font-bold">D. Pilot Camp Sum Quest only</span>
+            <span class="badge badge-outline badge-sm ml-2">$8.99 · series not locked</span>
+            <span class="block text-sm mt-1">Scaffold and list 2.OA this fall. Revisit the other five after the first listing is live. Slower path to a bundle teachers can buy in spring test-prep season.</span>
+          </span>
+        </label>
+        <label class="block text-sm">
+          Note for the agent
+          <textarea name="note" class="textarea textarea-bordered w-full mt-1" rows="2" placeholder="Optional: rename a SKU, change price, or swap ship order"></textarea>
+        </label>
+        <button type="submit" class="btn text-white border-0" style="background:var(--forest)">Queue this lineup</button>
+        <p id="queue-status" class="text-sm" role="status"></p>
+      </form>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold">SKU lineup (option A)</h2>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-left-color:#C47B2B">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">1. Camp Sum Quest</h3>
+          <span class="badge badge-outline">Ship first · Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1">Operations and Algebraic Thinking · summer adventure camp (Camp Clover)</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> 2nd Grade Addition Digital Escape Room | CCSS 2.OA Word Problems</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> 2.OA · 2.OA.A.1 · 2.OA.B.2 · 2.OA.C.3 · 2.OA.C.4</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Room 1 — Trail Mission Station: one- and two-step add and subtract within 100, unknown in any position</li>
+          <li>Room 2 — Campfire Speed Round: add and subtract within 20</li>
+          <li>Room 3 — Buddy Pair Cabin: pair objects to decide odd or even</li>
+          <li>Room 4 — Grid Map Meadow: up to 5 rows and columns; equation is a sum of equal addends</li>
+        </ul>
+        <p class="mt-2 text-sm break-words"><strong>Tags:</strong> 2nd grade addition escape room, subtraction word problems, odd and even, arrays, repeated addition, 2.OA, no prep, digital escape room</p>
+        <p class="mt-2 text-xs opacity-70">Slug: camp-sum-quest · Fall</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-left-color:#B85C38">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">2. Block Tower Quest</h3>
+          <span class="badge badge-outline">Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1">Base ten place value · block tower fort (Block Builder Fort)</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> 2nd Grade Place Value Digital Escape Room | CCSS 2.NBT Hundreds</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> 2.NBT · 2.NBT.A.1 · 2.NBT.A.2 · 2.NBT.A.3 · 2.NBT.A.4</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Room 1 — Block Bundle Barn: hundreds, tens, ones; a hundred is ten tens</li>
+          <li>Room 2 — Skip Count Stairway: count within 1000 by 5s, 10s, and 100s</li>
+          <li>Room 3 — Expanded Block Loft: base-ten numerals, number names, expanded form to 1000</li>
+          <li>Room 4 — Compare Tower Gate: compare two three-digit numbers</li>
+        </ul>
+        <p class="mt-2 text-sm break-words"><strong>Tags:</strong> 2nd grade place value escape room, hundreds tens ones, skip counting, expanded form, compare numbers, 2.NBT</p>
+        <p class="mt-2 text-xs opacity-70">Slug: block-tower-quest · Fall, after SKU 1</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-left-color:#B85C38">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">3. Express Sum Quest</h3>
+          <span class="badge badge-outline">Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1">Base ten operations · number express train (Engine 1000)</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> 2nd Grade Add Subtract Digital Escape Room | CCSS 2.NBT Within 1000</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> 2.NBT · 2.NBT.B.5 · 2.NBT.B.6 · 2.NBT.B.7 · 2.NBT.B.8 · 2.NBT.B.9</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Room 1 — Local Stop Platform: add and subtract within 100</li>
+          <li>Room 2 — Cargo Car Coupler: add up to four two-digit numbers</li>
+          <li>Room 3 — Express Line Crossing: add and subtract within 1000, composing tens and hundreds</li>
+          <li>Room 4 — Signal Tower Ten: mentally add or subtract 10 or 100, and pick the matching strategy</li>
+        </ul>
+        <p class="mt-2 text-sm break-words"><strong>Tags:</strong> 2nd grade addition subtraction escape room, within 1000, regrouping, four two-digit numbers, 2.NBT</p>
+        <p class="mt-2 text-xs opacity-70">Slug: express-sum-quest · Winter</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-left-color:#2E6B8A">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">4. Trail Measure Quest</h3>
+          <span class="badge badge-outline">Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1">Length, number lines, and data · nature trail ranger station (Ranger Ridge)</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> 2nd Grade Measurement Digital Escape Room | CCSS 2.MD Length</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> 2.MD · 2.MD.A.1 · 2.MD.A.2 · 2.MD.A.3 · 2.MD.A.4 · 2.MD.B.5 · 2.MD.B.6 · 2.MD.D.9 · 2.MD.D.10</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Room 1 — Trailhead Tool Shed: choose a ruler, yardstick, meter stick, or tape; estimate length</li>
+          <li>Room 2 — Twin Path Bridge: measure one object in two units; compare lengths</li>
+          <li>Room 3 — Mile Marker Meadow: length word problems and lengths on a number line</li>
+          <li>Room 4 — Chart Cabin: line plots of whole-number lengths; picture and bar graphs, up to four categories</li>
+        </ul>
+        <p class="mt-2 text-sm break-words"><strong>Tags:</strong> 2nd grade measurement escape room, length, ruler, line plot, bar graph, picture graph, 2.MD</p>
+        <p class="mt-2 text-xs opacity-70">Slug: trail-measure-quest · Late winter</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-left-color:#A6842A">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">5. Lemonade Stand Quest</h3>
+          <span class="badge badge-outline">Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1">Time and money · sunny lemonade stand (Sunny Sip Stand). Own listing title because teachers search these skills apart from length.</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> 2nd Grade Telling Time Digital Escape Room | CCSS 2.MD Money</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> 2.MD · 2.MD.C.7 · 2.MD.C.8</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Room 1 — Stand Schedule Stop: tell and write time to the nearest five minutes</li>
+          <li>Room 2 — Sunny Side Booth: a.m. and p.m. from a short context</li>
+          <li>Room 3 — Tip Jar Counter: dollars, quarters, dimes, nickels, pennies</li>
+          <li>Room 4 — Customer Checkout Lane: money word problems using dollar and cent symbols</li>
+        </ul>
+        <p class="mt-2 text-sm break-words"><strong>Tags:</strong> 2nd grade telling time escape room, time to five minutes, money word problems, coins, 2.MD</p>
+        <p class="mt-2 text-xs opacity-70">Slug: lemonade-stand-quest · Winter, can swap with SKU 4 if a district teaches money first</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-left-color:#7A4E6A">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">6. Pizza Party Quest</h3>
+          <span class="badge badge-outline">Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1">Geometry and equal shares · pizza party kitchen (Mario's Pizza Party). Call shares halves, thirds, and fourths. Do not title or tag this as fractions. Grade 3 already owns the fractions escape room.</p>
+        <p class="mt-2 text-sm"><strong>Listing title:</strong> 2nd Grade Shapes Digital Escape Room | CCSS 2.G Equal Shares</p>
+        <p class="mt-1 text-sm"><strong>pe_strip:</strong> 2.G · 2.G.A.1 · 2.G.A.2 · 2.G.A.3</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Room 1 — Topping Shape Station: triangles, quadrilaterals, pentagons, hexagons, cubes</li>
+          <li>Room 2 — Slice Design Kitchen: a shape with a stated number of angles or equal faces</li>
+          <li>Room 3 — Topping Grid Oven: partition a rectangle into same-size squares and count them</li>
+          <li>Room 4 — Fair Slice Table: halves, thirds, and fourths; same-size shares of identical wholes can have different shapes</li>
+        </ul>
+        <p class="mt-2 text-sm break-words"><strong>Tags:</strong> 2nd grade shapes escape room, geometry, halves thirds fourths, equal shares, 2.G</p>
+        <p class="mt-2 text-xs opacity-70">Slug: pizza-party-quest · Spring</p>
+      </article>
+
+      <article class="rounded-xl p-5 shadow-sm text-white" style="background:#243028">
+        <h3 class="font-bold text-lg">Year bundle (listing only, after units 1-6 ship)</h3>
+        <p class="mt-1">2nd Grade Math Escape Room Bundle — Full Year · <strong>~$39.99</strong></p>
+        <p class="mt-2 text-sm opacity-90">Six times $8.99 is $53.94. $39.99 is about 26% off, the same bundle price as the 4th grade math line. No mega-room scaffold. Package the six student-site links and teacher PDFs the way the 3rd grade math bundle listing was packaged.</p>
+      </article>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold mb-3">How one SKU gets built</h2>
+      <p class="text-sm mb-3">One new agent, one handoff, one folder. The chain below is the escape-room workflow. Videos, Drive, and the TPT draft each wait for a yes.</p>
+      <svg viewBox="0 0 680 520" width="100%" role="img" aria-labelledby="flow-title">
+        <title id="flow-title">Escape room workflow for one SKU</title>
+        <style>
+          .step { fill: #fff; stroke: #2F6B4F; stroke-width: 2; }
+          .step-wait { fill: #F4EFE4; stroke: #C47B2B; stroke-width: 2; }
+          .lab { fill: #243028; font-size: 14px; font-weight: 700; }
+          .tiny { fill: #243028; font-size: 12px; }
+          .arr { stroke: #2F6B4F; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+        </style>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#2F6B4F" />
+          </marker>
+        </defs>
+        <rect id="step-scaffold" class="step" x="40" y="12" width="600" height="48" rx="8"><title>Scaffold from template</title></rect>
+        <text class="lab" x="56" y="42">1. Scaffold from ~/tpt_product</text>
+        <path class="arr" d="M340 60 V78" />
+        <rect id="step-author" class="step" x="40" y="82" width="600" height="48" rx="8"><title>Edit spec and content</title></rect>
+        <text class="lab" x="56" y="112">2. Edit product_spec.yaml and escape_room_content.py</text>
+        <path class="arr" d="M340 130 V148" />
+        <rect id="step-images" class="step" x="40" y="152" width="600" height="48" rx="8"><title>Generate scene images</title></rect>
+        <text class="lab" x="56" y="182">3. Generate and accept hero, rooms, celebration, final</text>
+        <path class="arr" d="M340 200 V218" />
+        <rect id="step-qa" class="step" x="40" y="222" width="600" height="48" rx="8"><title>Build and QA</title></rect>
+        <text class="lab" x="56" y="252">4. build_sites, PDFs, thumbnails, qa_check --post-build</text>
+        <path class="arr" d="M340 270 V288" />
+        <rect id="step-pages" class="step" x="40" y="292" width="600" height="48" rx="8"><title>Publish student site</title></rect>
+        <text class="lab" x="56" y="322">5. GitHub Pages, set google_site_url, rebuild, HTTP 200</text>
+        <path class="arr" d="M340 340 V358" />
+        <rect id="step-gates" class="step-wait" x="40" y="362" width="600" height="64" rx="8"><title>Human gates</title></rect>
+        <text class="lab" x="56" y="388">6. Ask, then wait: videos, then Drive, then TPT draft</text>
+        <text class="tiny" x="56" y="410">Human still clicks Submit on TPT. Answer keys stay out of the public site.</text>
+        <path class="arr" d="M340 426 V444" />
+        <rect id="step-catalog" class="step" x="40" y="448" width="600" height="48" rx="8"><title>Update catalog</title></rect>
+        <text class="lab" x="56" y="478">7. Update PRODUCTS.md for this folder only</text>
+      </svg>
+      <pre class="mt-4 text-xs bg-stone-100 rounded-lg p-4 overflow-x-auto whitespace-pre-wrap"><code>cd ~/tpt_product
+python3 scaffold_new_product.py "Camp Sum Quest" --grade "2nd Grade" --subject "Math"
+# then in the new folder: spec + content, images on, delivery_format google_site
+python3 build_sites.py &amp;&amp; python3 build_pdfs.py &amp;&amp; python3 build_thumbnails.py &amp;&amp; python3 qa_check.py --post-build</code></pre>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">Shared build rules</h2>
+      <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+        <li>4 rooms x 4 challenges. Each challenge has choices A-D with 4 distinct code digits. The room code is that digit sequence, not the math answer.</li>
+        <li>Market each room as a 30-minute station.</li>
+        <li><code>delivery_format: google_site</code>, <code>images.enabled: true</code>, <code>provider: cursor_grok</code>, <code>style: flat_educational_hybrid</code>.</li>
+        <li><code>pe_strip</code> stays a YAML list. Do not join the codes in the spec.</li>
+        <li>Listing title pattern: grade + skill + Digital Escape Room | CCSS code + hook. Stay under 80 characters. Story names are cover-only.</li>
+        <li>Teacher guide may note a topic crosswalk to Grade 2 TEKS, B.E.S.T., and SOL. Do not invent those codes in <code>pe_strip</code>.</li>
+        <li>Numbers stay inside the standard: within 20, within 100, or within 1000 as the room requires.</li>
+        <li>Edit only the spec and <code>escape_room_content.py</code>. Do not copy Python between product folders. Do not hardcode titles in <code>build_*.py</code>.</li>
+        <li>Sanitize em dashes, smart quotes, and bullets to ASCII before PDF text.</li>
+      </ul>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">Market</h2>
+      <p class="mt-2 text-sm">Competition is <strong>HIGH</strong>. The opening is unit depth plus the hosted site already used in grades 3-5, priced as one series.</p>
+      <div class="overflow-x-auto mt-3">
+        <table class="table table-sm bg-white">
+          <thead>
+            <tr><th>Listing</th><th>Shape</th><th>Price seen</th><th>Signal</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MagiCore 2nd Grade Math Escape Room bundle</td>
+              <td>14 short themed rooms, print + Slides + Webscape</td>
+              <td>$74.50 on TPT (was $97.30); $49.50 on their site. Singles $6.95</td>
+              <td>4.92 / 53 reviews. Covers the same standards in thinner rooms.</td>
+            </tr>
+            <tr>
+              <td>Cracking the Classroom Code seasonal bundle</td>
+              <td>Seasonal games, one domain each, plus a review</td>
+              <td>Bundle, older listing</td>
+              <td>4.88 / 186 reviews. Strong reviews, prep-heavier, seasonal skins.</td>
+            </tr>
+            <tr>
+              <td>No-prep 4-domain bundle</td>
+              <td>Four Google Form escapes, 26 doors</td>
+              <td>Bundle</td>
+              <td>4.88 / 26 reviews. Domain-wide review, not a 30-minute unit.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-sm">Stay at <strong>$8.99</strong> so this line matches grades 3-5. That is about $2 above a $6.95 single and well under the $49-$74 year bundles. The hosted link, teacher PDFs, and 16 challenges are the reason for the single-room premium.</p>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">Risks</h2>
+      <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+        <li>K-5 math escapes are crowded. Titles must lead with grade + skill, or the story name will not be found.</li>
+        <li>Pizza Party Quest can be misread as a fractions product and collide with the shipped 3rd grade fractions room. Ban fraction notation and the word fractions in that listing.</li>
+        <li>Block Tower Quest is a playful block-fort theme for 2nd grade. Cover must not match the 3rd grade Place Value Power Plant industrial art. Listing titles differ by grade.</li>
+        <li>Lemonade Stand Quest has only two standards. Sixteen items still fit if rooms split reading a clock, a.m./p.m., counting coins, and money stories. If that feels thin in authoring, fold a.m./p.m. into room 1 and add more coin combinations. Do not pull length standards into this SKU.</li>
+        <li>Approving this brief does not start a build. Scaffold starts only when you name a SKU to build.</li>
+      </ul>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">After approval</h2>
+      <ol class="mt-2 text-sm list-decimal ml-5 space-y-1">
+        <li>Handoffs are written under <code>docs/plans/2nd-grade-math-skus/</code>. Still no scaffold.</li>
+        <li>Open a new agent with the Camp Sum Quest handoff and the escape-room skill.</li>
+        <li>That agent scaffolds, authors, builds, deploys Pages, and updates PRODUCTS.md for that folder only.</li>
+        <li>Repeat for SKUs 2-6 in ship order: place value, within 1000, time and money, length, shapes. Swap 4 and 5 if you want money earlier.</li>
+        <li>After all six are live, draft the $39.99 year bundle listing.</li>
+      </ol>
+    </section>
+
+    <section class="rounded-xl p-6 border-2 border-dashed bg-white" style="border-color:var(--forest)">
+      <h2 class="text-xl font-bold">Approve / Revise</h2>
+      <p class="mt-2 text-sm">Option A and the ship order are locked. This does not scaffold a product. The next build is Camp Sum Quest, when you name that SKU.</p>
+      <form data-lavish-question="approve" class="mt-4 flex flex-wrap gap-3 items-center" onsubmit="queueApprove(event)">
+        <button type="submit" class="btn text-white border-0" style="background:var(--forest)">Approve the 6-SKU series</button>
+      </form>
+      <p class="mt-4 text-xs opacity-60">Status: <strong>Approved via chat</strong> (2026-09-27). Option A. Handoffs written. No scaffold yet.</p>
+      <div class="mt-4">
+        <button type="button" id="copy-answers">Copy all answers</button>
+        <span data-lavish-copy-all-status role="status" aria-live="polite"></span>
+      </div>
+    </section>
+  </main>
+  <script>
+    document.getElementById("lineup-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var data = new FormData(event.currentTarget);
+      var choice = data.get("lineup");
+      var note = (data.get("note") || "").trim();
+      var text = "2nd grade math lineup: " + choice + (note ? ". Note: " + note : "");
+      var status = document.getElementById("queue-status");
+      if (window.lavish && typeof window.lavish.queuePrompt === "function") {
+        window.lavish.queuePrompt(text, {
+          tag: "choice",
+          text: text,
+          element: event.currentTarget,
+          data: { question: "lineup", answer: choice, note: note }
+        });
+        status.textContent = "Queued. Press Send to Agent in Lavish when you are ready.";
+      } else {
+        status.textContent = "Lavish is not connected. Reply in chat: " + text;
+      }
+    });
+
+    function queueApprove(event) {
+      event.preventDefault();
+      var text = "Approve the recommended 6-SKU 2nd grade math series (option A). Do not scaffold until I name a SKU to build.";
+      if (window.lavish && typeof window.lavish.queuePrompt === "function") {
+        window.lavish.queuePrompt(text, {
+          tag: "approve",
+          text: text,
+          element: event.currentTarget,
+          data: { question: "approve", answer: "six-sku" }
+        });
+        event.currentTarget.insertAdjacentHTML("afterend", "<p class='text-sm mt-2'>Queued approval. Press Send to Agent.</p>");
+      } else {
+        event.currentTarget.insertAdjacentHTML("afterend", "<p class='text-sm mt-2'>Reply in chat: " + text + "</p>");
+      }
+    }
+
+    document.getElementById("copy-answers").addEventListener("click", async function () {
+      var btn = this;
+      var status = btn.parentElement.querySelector("[data-lavish-copy-all-status]");
+      var qs = [...document.querySelectorAll("[data-lavish-question]")];
+      var out = [];
+      for (var q of qs) {
+        var key = (q.getAttribute("data-lavish-question") || "Question").trim();
+        var lines = [];
+        for (var el of q.querySelectorAll("input, select, textarea")) {
+          if (el.matches(":disabled")) continue;
+          if (el.closest("[data-lavish-question]") !== q) continue;
+          var isChoice = el.matches("input[type=checkbox], input[type=radio]");
+          if (isChoice && !el.checked) continue;
+          if (el.matches("input[type=button], input[type=submit], input[type=reset], input[type=hidden]")) continue;
+          var value = (el.value || "").trim();
+          if (!value) continue;
+          lines.push("  " + (el.name || "field") + ": " + value);
+        }
+        if (lines.length) out.push(key + ":\n" + lines.join("\n"));
+      }
+      var text = out.join("\n\n");
+      if (!text) {
+        status.textContent = "No answers to copy yet.";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "Answers copied.";
+      } catch (err) {
+        status.textContent = text;
+      }
+    });
+  </script>
+</body>
+</html>

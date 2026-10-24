@@ -16,6 +16,7 @@ import argparse
 import re
 import shutil
 import sys
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -73,6 +74,10 @@ def scaffold(
     out = spec.setdefault("output_files", {})
     out.setdefault("site_dir", "escape_room_site")
     spec["pe_strip"] = ["TODO: replace with this product's PE codes (e.g. '5-PS1', '5-LS1')"]
+    spec["answer_shuffle"] = {
+        "enabled": True,
+        "seed": int(date.today().strftime("%Y%m%d")),
+    }
     spec_path.write_text(yaml.safe_dump(spec, sort_keys=False, allow_unicode=True))
 
     return dst

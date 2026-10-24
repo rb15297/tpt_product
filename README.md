@@ -43,7 +43,8 @@ to `https://rb15297.github.io/<slug>/` and rebuild PDFs — see the escape-room 
 |---|---|
 | `product_spec.yaml` | Single source of truth for product metadata (incl. `delivery_format`). |
 | `escape_room_content.py` | `ROOMS` (challenges, answers, codes) + `TEACHER_NOTES`. |
-| `product.py` | Loader: combines spec + content into one `PRODUCT` object. |
+| `product.py` | Loader: combines spec + content into one `PRODUCT` object (applies answer shuffle when enabled). |
+| `answer_shuffle.py` | Deterministic MC letter shuffle + ≤2-per-room balance search. |
 | `delivery_copy.py` | Shared pedagogy copy for slides vs site. |
 | `build_slides.py` | Builds `.pptx` decks. Imports `PRODUCT`. |
 | `build_sites.py` | Builds static HTML site pack (`google_site`). Imports `PRODUCT`. |

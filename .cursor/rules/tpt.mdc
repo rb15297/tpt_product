@@ -16,7 +16,7 @@ For product content, edit **only**:
 
 | File | Role |
 |---|---|
-| `product_spec.yaml` | title, colors, `pe_strip`, `delivery_format`, standards, output filenames |
+| `product_spec.yaml` | title, colors, `pe_strip`, `delivery_format`, `answer_shuffle`, standards, output filenames |
 | `escape_room_content.py` | rooms, challenges, digits, codes, teacher notes |
 
 Build scripts import `from product import PRODUCT`. Never hardcode titles, grades, colors, or filenames in `build_*.py` — `qa_scan` enforces this.
@@ -41,6 +41,7 @@ python3 build_sites.py && python3 build_pdfs.py && python3 build_thumbnails.py &
 # 3) Deploy output/{site_dir}/ to rb15297/<kebab-slug> Pages (.nojekyll, student site only)
 # 4) Set google_site_url; rebuild PDFs; re-QA; verify HTTP 200
 # 5) After live Pages: agent ASKS human to drop celebration/final videos, then waits
+#    Video prompts: no children in headscarves, burkas, or hijabs; hair stays uncovered
 # 6) When human says ready: ~/tpt_product/scripts/update_site_videos.sh --deploy .
 # 7) After QA (prefer after video ask): agent ASKS to publish PDFs to Drive, waits for yes
 #    python3 ~/tpt_drive_publish/publish_to_drive.py .
@@ -58,6 +59,7 @@ When creating or planning products, read `MEMORY.md` and `PRODUCTS.md` first.
 - `tpt-product-studio` — market research and new-product planning
 - `tpt-site-video-update` — remux + Pages deploy after human confirms unlock videos
 - `~/tpt_listing_publish` — draft TPT Online Resource listing (ask after Drive)
+- `tpt-pinterest-posting` — one pin per day: sign into TPT, generate the URL Builder link, write it to `~/tpt_pinterest/queue/week-NN.md`
 
 ## Planning & shipping gates
 

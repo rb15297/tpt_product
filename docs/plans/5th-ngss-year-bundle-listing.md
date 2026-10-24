@@ -1,24 +1,28 @@
 # 5th Grade NGSS Escape Room Bundle — Full Year
 
-Listing-only SKU (no fifth scaffolded escape room). Paste into TPT after zipping the four product `output/` folders.
+TPT Bundle of Resources (no fifth scaffolded escape room, no combined zip). Created 2026-10-23 as an inactive listing: edit `https://www.teacherspayteachers.com/itemsBundle/editNext/18058122`. Make Listing Active is off so followers are not emailed until you turn it on and submit.
 
 ## Pricing
 
+Singles are $4.99. TPT locks the list price at the sum. The buyer price is a 25% custom discount.
+
 | Item | Price |
 |---|---|
-| Matter Particle Lockdown (single) | $8.99 |
-| Ecosystem Energy Escape (single) | $8.99 |
-| Earth Systems Shutdown (single) | $8.99 |
-| Solar System Gravity Lock (single) | $8.99 |
-| **Full Year Bundle** | **$27.99** (~25% off $35.96) |
+| Matter Particle Lockdown (single) | $4.99 |
+| Ecosystem Energy Escape (single) | $4.99 |
+| Earth Systems Shutdown (single) | $4.99 |
+| Solar System Gravity Lock (single) | $4.99 |
+| Locked list price | $19.96 |
+| **Buyer price** | **$14.97** (25% off) |
+| Additional license | $13.47 |
 
 ## TPT title
 
-5th Grade NGSS Escape Room Bundle - Full Year Matter Ecosystems Earth Space
+5th Grade NGSS Digital Escape Room Bundle | Full Year Matter Earth Space
 
 ## Short description (preview)
 
-Four no-prep digital escape rooms covering every 5th grade NGSS performance expectation - Matter, Ecosystems, Earth Systems, and Space/Gravity. Self-paced Google Site links, printable PDFs, teacher guides, and recording sheets. Perfect for unit review or year-long pacing.
+5th Grade NGSS no-prep digital escape room bundle — four full-unit games (Matter, Ecosystems, Earth Systems, Space/Gravity). Print + digital, self-checking hosted site links, teacher guides, and recording sheets. Perfect for year-long pacing or test prep.
 
 ## Long description
 
@@ -54,7 +58,7 @@ NGSS, 5th grade science, escape room bundle, matter, ecosystems, earth systems, 
 
 ## Packaging checklist
 
-Zip for TPT upload (suggested folder layout):
+The live listing is a TPT Bundle of Resources, so buyers download each included product from the bundle page. Do not upload a combined zip. The bonus file on the listing is `00_How_to_Use_This_Series.txt`. The folder layout below is only the source map for that bonus file and for the four listings already in the bundle.
 
 ```
 5th_Grade_NGSS_Escape_Room_Bundle_Full_Year/

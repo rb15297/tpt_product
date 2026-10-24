@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Maple Creek Lockdown — 6th Grade Math Escape Room Series</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a2f4a;
+      --navy: #1e4d6b;
+      --stone: #e6f0f5;
+      --accent: #e09f3e;
+      --accent-dark: #9a6a14;
+      --cream: #f4efe4;
+    }
+    body { background: linear-gradient(160deg, #e8f0f4 0%, #f7f1e8 45%, #e4ebe6 100%); color: var(--ink); }
+    .hero-band { background: linear-gradient(120deg, #1a2f4a 0%, #1e4d6b 55%, #2a6a8a 100%); }
+    .sku-card { border-left: 4px solid var(--navy); }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="hero-band text-white px-6 py-10 shadow-lg overflow-visible">
+    <p class="text-sm uppercase tracking-widest opacity-80">TPT Product Studio · Stage 1.5</p>
+    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold mt-2 leading-snug tracking-tight">Maple Creek Lockdown: Grade 6 Math Escape Rooms</h1>
+    <p class="mt-3 max-w-3xl text-lg opacity-95">
+      Six unit-depth Google Site escape rooms. One town story. A rogue AI agent scrambled every smart lock
+      during sixth-grade field trips. Students override five zones per location to escape before the bus leaves.
+    </p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <span class="badge badge-lg bg-white/20 border-0 text-white">Grade 6</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">CCSS-M · 6 SKUs</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">Google Site</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">5 rooms each</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">$8.99 each</span>
+      <span class="badge badge-lg bg-white/20 border-0 text-white">Bundle ~$39.99</span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold" style="color:var(--navy)">Series story</h2>
+      <p class="mt-2">
+        Ship <strong>6 separate Google Site escape rooms</strong> set in Maple Creek: ratios on a mall field trip,
+        fractions at the bakery, rational numbers at the ice arena, expressions at the science center arcade,
+        area and volume at the warehouse, and statistics at town hall — then list a
+        <strong>Full Year Bundle</strong> (listing only). Each SKU stands alone as one field trip gone wrong.
+      </p>
+      <p class="mt-3 text-sm opacity-80">
+        A <strong>rogue AI agent</strong> locked doors, registers, and displays. Students solve unit math to override each zone. No live AI required in class.
+        Crack the codes. Cover the unit. Escape the period.
+      </p>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm border-2" style="border-color:var(--accent)">
+      <h2 class="text-xl font-bold">Independent builds</h2>
+      <p class="mt-2 text-sm">
+        This brief does <strong>not</strong> scaffold a product.
+        When ready, open a new agent with one handoff under
+        <code>docs/plans/6th-grade-math-skus/</code> and the <code>tpt-escape-room-template</code> skill.
+        Build Mall Lockout first.
+      </p>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold">SKU lineup</h2>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">1. Mall Lockout</h3>
+          <span class="badge badge-outline">Build first · Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1 opacity-80">Class field trip to the mall · Rogue AI locks every door · Ratios, rates, percents · Early fall</p>
+        <p class="mt-2 text-sm"><strong>pe_strip:</strong> 6.RP · 6.RP.A.1 · 6.RP.A.2 · 6.RP.A.3</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>FoodCourt — briefing, cookies to crackers</li>
+          <li>Checkout — sample kiosk unit rate</li>
+          <li>SaleSign — restock quota, then a discount</li>
+          <li>BargainBin — part-to-whole trap</li>
+          <li>MallExit — linked order, then the four codes</li>
+        </ul>
+        <p class="mt-2 text-xs opacity-70">Slug: mall-lockout · Handoff: 01-mall-lockout.md</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-color:#c45c26">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">2. Bakery Batch Lockout</h3>
+          <span class="badge badge-outline">Planned · Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1 opacity-80">Culinary arts visit · Community bakery · Fraction division, GCF/LCM, decimals · Mid-fall</p>
+        <p class="mt-2 text-sm"><strong>pe_strip:</strong> 6.NS · 6.NS.A.1 · 6.NS.B.2 · 6.NS.B.3 · 6.NS.B.4</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Scoop — briefing, how many scoops fit</li>
+          <li>Batch — scale the same batter</li>
+          <li>PriceTag — decimal cost</li>
+          <li>SplitTray — quotient and kit traps</li>
+          <li>OvenDoor — linked batch, then the four codes</li>
+        </ul>
+        <p class="mt-2 text-xs opacity-70">Slug: bakery-batch-lockout · Handoff: 02-bakery-batch-lockout.md</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-color:#3d7ea6">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">3. Frost Line Lockout</h3>
+          <span class="badge badge-outline">Planned · Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1 opacity-80">Winter STEM outing · Ice arena and bay exhibit · Rational numbers · Winter</p>
+        <p class="mt-2 text-sm"><strong>pe_strip:</strong> 6.NS · 6.NS.C.5 · 6.NS.C.6 · 6.NS.C.7 · 6.NS.C.8</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Gauge — briefing, a reading and its opposite</li>
+          <li>Drop — deeper or higher</li>
+          <li>Map — plot and distance</li>
+          <li>Drift — absolute value keeps its meaning</li>
+          <li>Hatch — linked route, then the four codes</li>
+        </ul>
+        <p class="mt-2 text-xs opacity-70">Slug: frost-line-lockout · Handoff: 03-frost-line-lockout.md</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-color:#5c4d8a">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">4. Formula Arcade Lockout</h3>
+          <span class="badge badge-outline">Planned · Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1 opacity-80">Science center trip · Interactive arcade wing · Expressions, equations, inequalities · Late winter</p>
+        <p class="mt-2 text-sm"><strong>pe_strip:</strong> 6.EE · 6.EE.A · 6.EE.B · 6.EE.C.9</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Power — briefing, exponents</li>
+          <li>Dial — evaluate a larger input</li>
+          <li>Plate — equivalent expressions</li>
+          <li>Balance — one-step equations</li>
+          <li>TokenGate — inequality and two variables, then the four codes</li>
+        </ul>
+        <p class="mt-2 text-xs opacity-70">Slug: formula-arcade-lockout · Handoff: 04-formula-arcade-lockout.md</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-color:#2f6b4f">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">5. Warehouse Space Lockout</h3>
+          <span class="badge badge-outline">Planned · Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1 opacity-80">Career day · Shipping warehouse · Area, surface area, volume · Spring</p>
+        <p class="mt-2 text-sm"><strong>pe_strip:</strong> 6.G · 6.G.A.1 · 6.G.A.2 · 6.G.A.3 · 6.G.A.4</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Floor — briefing, triangle from a rectangle</li>
+          <li>Grid — larger composite, plus one polygon on the plane</li>
+          <li>Net — match the net, then surface area</li>
+          <li>Pack — fractional volume trap</li>
+          <li>LoadingDock — volume then surface area, then the four codes</li>
+        </ul>
+        <p class="mt-2 text-xs opacity-70">Slug: warehouse-space-lockout · Handoff: 05-warehouse-space-lockout.md</p>
+      </article>
+
+      <article class="sku-card bg-white rounded-xl p-5 shadow-sm" style="border-color:#7a4e6a">
+        <div class="flex justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-lg">6. Town Survey Lockout</h3>
+          <span class="badge badge-outline">Planned · Google Site · $8.99</span>
+        </div>
+        <p class="text-sm mt-1 opacity-80">Civics and data day · Town hall survey office · Statistics · Late spring</p>
+        <p class="mt-2 text-sm"><strong>pe_strip:</strong> 6.SP · 6.SP.A.1 · 6.SP.A.2 · 6.SP.A.3 · 6.SP.B.4 · 6.SP.B.5</p>
+        <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+          <li>Cards — briefing, statistical or not</li>
+          <li>Dots — dot plot, then a histogram</li>
+          <li>Center — mean or median when an outlier shows up</li>
+          <li>Spread — which sentence describes the spread</li>
+          <li>RecordsRoom — five-number summary, then the four codes</li>
+        </ul>
+        <p class="mt-2 text-xs opacity-70">Slug: town-survey-lockout · Handoff: 06-town-survey-lockout.md</p>
+      </article>
+
+      <article class="rounded-xl p-5 shadow-sm text-white" style="background:#1a2f4a">
+        <h3 class="font-bold text-lg">Year Bundle (listing only — later)</h3>
+        <p class="mt-1">Maple Creek Lockdown — 6th Grade Math Escape Room Bundle · <strong>~$39.99</strong> (~26% off $53.94)</p>
+        <p class="mt-2 text-sm opacity-90">Packages all six SKUs after they ship. No separate scaffolded mega-room.</p>
+      </article>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">Pacing and format</h2>
+      <ul class="mt-2 text-sm list-disc ml-5 space-y-1">
+        <li>5 rooms x 4 challenges = 20 items. Rooms 1-4 are one step. Only room 5 is multi-step. Market as one class period.</li>
+        <li>Arc inside every SKU: briefing, scale, twist, trap, transmission. Room titles are zone names inside the location.</li>
+        <li>Each room reveals a 4-digit code. Room 5's last item asks for the four codes in order.</li>
+        <li>Locked art shows the rogue agent scrambled the prop. Repaired art shows that zone cleared.</li>
+        <li><code>delivery_format: google_site</code> with <code>challenge_layout: scene_overlay</code></li>
+        <li>Each product defines <code>colors.room5</code>.</li>
+        <li>The rogue agent appears in intro copy and teacher PDF error logs only. No live AI, no AI literacy lessons.</li>
+      </ul>
+    </section>
+
+    <section class="bg-white/90 rounded-xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">Plan gates</h2>
+      <ol class="mt-2 text-sm list-decimal ml-5 space-y-1">
+        <li>Series reframed 2026-10-04 as Maple Creek Lockdown. Prior Ratio Station prototype deleted.</li>
+        <li>Handoffs live under <code>docs/plans/6th-grade-math-skus/</code></li>
+        <li>Design spec: <code>docs/superpowers/specs/2026-10-04-6th-grade-math-escape-series-design.md</code></li>
+        <li>Later: new agent + one handoff, starting with Mall Lockout</li>
+        <li>After SKUs ship: year-bundle listing ~$39.99</li>
+      </ol>
+    </section>
+
+    <section class="rounded-xl p-6 border-2 border-dashed bg-white" style="border-color:var(--navy)">
+      <h2 class="text-xl font-bold">Status</h2>
+      <p class="mt-2 text-sm">Reframed 2026-10-04. No SKU shipped. Prior Mission Control prototype (Ratio Station / tpt_product43) deleted. Handoffs name five zone beats and the linked final code.</p>
+      <p class="mt-4 text-xs opacity-60">Artifact: docs/plans/6th-grade-math-year-series-plan.html</p>
+    </section>
+  </main>
+</body>
+</html>

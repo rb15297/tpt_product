@@ -17,6 +17,27 @@ def _has_todo(val) -> bool:
     return isinstance(val, str) and "TODO:" in val
 
 
+def check_answer_letter_balance(
+    rooms, *, enabled: bool, max_per_letter: int = 2
+) -> list[str]:
+    """When shuffle is on, fail if any correct letter appears too often in a room."""
+    if not enabled:
+        return []
+    from collections import Counter
+
+    errors = []
+    for room in rooms:
+        counts = Counter(ch["answer"] for ch in room["challenges"])
+        for letter, n in counts.items():
+            if n > max_per_letter:
+                errors.append(
+                    f"answer_shuffle: room {room.get('number', '?')}: "
+                    f"letter {letter} appears {n} times "
+                    f"(max {max_per_letter})"
+                )
+    return errors
+
+
 def find_todo_placeholders():
     """Return list of 'field: value' strings that contain a 'TODO:' sentinel.
 
@@ -255,6 +276,13 @@ def main(argv: list[str] | None = None):
                 errors.append(
                     f"Challenge {ch['id']}: answer {letter!r} vs idx letter {idx_letter!r}"
                 )
+
+    errors.extend(
+        check_answer_letter_balance(
+            rooms,
+            enabled=bool(getattr(PRODUCT, "answer_shuffle", {}).get("enabled")),
+        )
+    )
 
     if errors:
         print("QA CHECK FAILED:")

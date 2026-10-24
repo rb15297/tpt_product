@@ -2,7 +2,7 @@
 
 Status values: `pending` · `overlay live` · `videos asked` · `videos live` · `complete`
 
-Start at the first `pending` row unless the human names a SKU.
+All rows **complete** (2026-09-25). No pending upgrades.
 
 | Folder | Title | Pages | Status |
 |---|---|---|---|
@@ -11,11 +11,11 @@ Start at the first `pending` row unless the human names a SKU.
 | `~/tpt_product6` | Earth Systems Shutdown | https://rb15297.github.io/earth-systems-shutdown/ | complete |
 | `~/tpt_product7` | Solar System Gravity Lock | https://rb15297.github.io/solar-system-gravity-lock/ | complete |
 | `~/tpt_product8` | Rainforest Sensor Lockdown | https://rb15297.github.io/rainforest-sensor-lockdown/ | complete |
-| `~/tpt_product9` | Energy Circuit Breakout | https://rb15297.github.io/energy-circuit-breakout/ | videos live |
-| `~/tpt_product10` | Collision Energy Crisis | https://rb15297.github.io/collision-energy-crisis/ | videos asked |
-| `~/tpt_product11` | Earth Shapers Shutdown | https://rb15297.github.io/earth-shapers-shutdown/ | pending |
+| `~/tpt_product9` | Energy Circuit Breakout | https://rb15297.github.io/energy-circuit-breakout/ | complete |
+| `~/tpt_product10` | Collision Energy Crisis | https://rb15297.github.io/collision-energy-crisis/ | complete |
+| `~/tpt_product11` | Earth Shapers Shutdown | https://rb15297.github.io/earth-shapers-shutdown/ | complete |
 | `~/tpt_product12` | Waves Signal Lockdown | https://rb15297.github.io/waves-signal-lockdown/ | complete |
-| `~/tpt_product13` | Mystery of the Moving Museum | https://rb15297.github.io/mystery-of-the-moving-museum/ | pending |
+| `~/tpt_product13` | Mystery of the Moving Museum | https://rb15297.github.io/mystery-of-the-moving-museum/ | complete |
 | `~/tpt_product14` | Life Cycle Rescue | https://rb15297.github.io/life-cycle-rescue/ | complete |
 | `~/tpt_product15` | Fossil Forest Escape | https://rb15297.github.io/fossil-forest-escape/ | complete |
 | `~/tpt_product16` | Weather Station Lockdown | https://rb15297.github.io/weather-station-lockdown/ | complete |
@@ -35,8 +35,8 @@ Start at the first `pending` row unless the human names a SKU.
 | `~/tpt_product30` | Measure and Angle Breakout | https://rb15297.github.io/measure-angle-breakout/ | complete |
 | `~/tpt_product31` | Expression Code Lockdown | https://rb15297.github.io/expression-code-lockdown/ | complete |
 | `~/tpt_product32` | Decimal Place Power Plant | https://rb15297.github.io/decimal-place-power-plant/ | complete |
-| `~/tpt_product33` | Decimal Ops Breakout | https://rb15297.github.io/decimal-ops-breakout/ | videos live |
-| `~/tpt_product34` | Fraction Sum Escape | https://rb15297.github.io/fraction-sum-escape/ | pending |
+| `~/tpt_product33` | Decimal Ops Breakout | https://rb15297.github.io/decimal-ops-breakout/ | complete |
+| `~/tpt_product34` | Fraction Sum Escape | https://rb15297.github.io/fraction-sum-escape/ | complete |
 | `~/tpt_product35` | Fraction Factor Factory | https://rb15297.github.io/fraction-factor-factory/ | complete |
 | `~/tpt_product36` | Volume Measure Vault | https://rb15297.github.io/volume-measure-vault/ | complete |
-| `~/tpt_product37` | Coordinate Shape Lock | https://rb15297.github.io/coordinate-shape-lock/ | videos live |
+| `~/tpt_product37` | Coordinate Shape Lock | https://rb15297.github.io/coordinate-shape-lock/ | complete |

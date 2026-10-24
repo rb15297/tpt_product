@@ -121,6 +121,10 @@ videos, skip this prompt, or start remux/deploy until they say the files are rea
 > - `celebration-video.mp4` (or `celebration.mp4`)
 > - `final-video.mp4` (or `final.mp4`)
 > Posters `celebration.png` / `final.png` should already be there from image gen.
+> Each room's unlock poster is already `scenes/{n}D.png` copied onto
+> `unlock-room{n}.png`. Do not generate a separate unlock still.
+
+Video prompts (celebration, finale, and per-room unlock clips) must say: no children wearing headscarves, burkas, or hijabs; hair stays uncovered. Do not depict those coverings on any student. If a generated clip adds one, reject it and regenerate.
 
 Then wait. When they confirm (or say “product N is ready” / “videos are ready”),
 follow **`tpt-site-video-update`** (`~/tpt_product/scripts/update_site_videos.sh --deploy`).
@@ -188,6 +192,12 @@ Uses `output/TPT_Listing_Copy.md`, `product_spec.yaml`, listing images, and
 optional `tpt_listing.yaml`. Folder to attach = product `subtitle` (same as
 Drive). **Never** click Submit/Publish.
 
+**Always use CDP Chrome — never `login` + default Playwright browser for
+listings that attach a Drive folder.** Google OAuth rejects Playwright's
+browser with "This browser or app may not be secure." Camp Sum Quest
+(`tpt_product41`, 2026-09-27): agent filled fields via CDP; human finished
+Drive attach + Submit manually in that Chrome window.
+
 ```bash
 cd ~/tpt_listing_publish
 # 1) Start real Chrome with remote debugging (reuse profile if already up):
@@ -195,18 +205,20 @@ cd ~/tpt_listing_publish
 # Human: ensure Google + TPT are signed in that window, then continue
 #    (Enter / touch ~/.config/tpt-listing/continue)
 
-# 2) Fill draft fields:
+# 2) Fill draft fields (CDP attach required):
 TPT_LISTING_CDP=http://127.0.0.1:9222 \
   .venv/bin/python publish_listing.py create-draft ~/tpt_productN
 
 # 3) Attach Drive folder (account chooser → subtitle folder → Select).
 #    Prefer the CDP + frame_locator flow documented in ~/tpt_listing_publish/README.md.
 #    Wait for visible picker (w/h > 200) before selecting the folder.
+#    If attach still fails, human completes Select from Google Drive + Submit
+#    manually in the same CDP Chrome window (fields are already filled).
 ```
 
-After the draft+attach succeeds, tell the human the form is ready and they
-should review and **Submit** in Chrome. Setup notes:
-`~/tpt_listing_publish/README.md`.
+After `create-draft` succeeds, tell the human the form is ready. They review,
+attach the Drive folder if the agent did not, and **Submit** in Chrome. Setup
+notes: `~/tpt_listing_publish/README.md`.
 
 ### TPT listing copy (title + description) — every build
 
@@ -223,7 +235,7 @@ No-Prep Digital Escape Room Site – {grade} {subject}: {short descriptive theme
 
 Theme is derived from subtitle/tagline/short_title (or `seo.tpt_listing_theme` override). Example: `… 3rd Grade Math: Multiplication & Division Mission Control`.
 
-**Description skeleton:** hook from tagline → 16 {NGSS|CCSS}-aligned challenges + four room topics → `Four Themed Rooms:` with `Name — blurb` lines → station/use lines → hosted site blurb (do **not** say “GitHub Pages”) → What’s Included → `{Science|Math} type:` + `Standards:` (`standards_list` joined with ` · `).
+**Description skeleton:** hook from tagline → `{n}` {NGSS|CCSS}-aligned challenges (`n` follows `len(ROOMS)` × challenges per room) → themed-room header with `Name — blurb` lines → station/use lines → hosted site blurb (do **not** say “GitHub Pages”) → What’s Included → `{Science|Math} type:` + `Standards:` (`standards_list` joined with ` · `). Grades 3–5 use 4 rooms. Grade 6 Maple Creek Lockdown uses 5.
 
 On QA failure: check for leftover `TODO` placeholders after scaffold, missing accepted images when `images.enabled`, or digit/code mismatches in `escape_room_content.py`.
 
@@ -231,10 +243,27 @@ On QA failure: check for leftover `TODO` placeholders after scaffold, missing ac
 
 Use Cursor **GenerateImage** with prompts from `image_prompts.py` (`build_hero_prompt`, `build_room_prompt`, `build_celebration_prompt`, `build_final_prompt`). No text/logos/UI in art. No students wearing headscarves, burkas, or hijabs. Stage/accept into `assets/generated/accepted/` (normalize RGB PNG + meta via `image_paths` helpers — same as product8).
 
+**Scene overlay stills — one room, one tray, one prop per clue.** This is the default for new products. Do not copy the same pixels onto every clue.
+
+The room setting names the place, the activity, and one plain wooden tray in the left two-thirds holding a single placeholder (a closed blank notebook, a blank lab card). The right third stays quiet. No counts, equations, or a different outcome in the setting. Generate `room{n}.png` with `build_room_still_prompt(setting)`, 16:9, then normalize to 1280×720 RGB.
+
+For every challenge id, GenerateImage `scenes/{id}.png` with that room file as `reference_image_paths` and `build_tray_edit_prompt(placeholder, replacement, unchanged)`. The replacement is the object that matches the question. The prompt does not restate the room. The helper writes the research sentence:
+
+> On the wooden tray only, replace the closed notebook with a small potted seedling. Leave the tray, table, students, shelves, and the quiet right wall unchanged.
+
+`copy_room_still_to_challenges` is only for an overlay upgrade of art that already shipped as one still. New products do not use it. Do not write a full independent prompt per clue.
+
+**Unlock stills are the room D image.** Do not GenerateImage an unlock still, a locked still, or an unlocked-door still. The human supplies the unlock videos. After `scenes/{n}D.png` exists, copy that file onto both unlock filenames for room `n`:
+
+- `assets/generated/accepted/unlock-room{n}.png`
+- `assets/generated/accepted/unlock-locked-room{n}.png`
+
+Those two files are the same pixels as `scenes/{n}D.png`. They are the video poster and the still shown until `unlock-room{n}.mp4` is added. A handoff that says "generate locked unlock stills" means this copy. Do not draw a separate picture.
+
 | Asset | Aspect | After `build_sites.py` |
 |---|---|---|
 | `hero_square.png` | 1:1 | TPT thumbnails via `build_thumbnails.py` |
-| `room1.png` … `room4.png` | 16:9 | `output/.../assets/rooms/room{N}.png` on each room intro |
+| `room1.png` … `roomN.png` | 16:9 | `output/.../assets/rooms/room{N}.png` on each room intro. N is `len(ROOMS)` (4 for grades 3–5, 5 for Grade 6) |
 | `celebration.png` | 1:1 | `assets/celebration.png` on unlock success |
 | `final.png` | 1:1 | `assets/final.png` on final win card |
 
@@ -299,16 +328,18 @@ Scaffold sets `pe_strip` to a `TODO:` list — QA fails until replaced. Default 
 
 | File | Contains |
 |---|---|
-| `product_spec.yaml` | title, subtitle, colors, `pe_strip` (list), `delivery_format`, `google_site_url`, `images`, standards, output filenames |
+| `product_spec.yaml` | title, subtitle, colors, `pe_strip` (list), `delivery_format`, `google_site_url`, `images`, `answer_shuffle`, standards, output filenames |
 | `escape_room_content.py` | `ROOMS` (challenges, digits, codes), `TEACHER_NOTES`, per-room `preview_name` |
 | `build_*.py` | layout only — imports `from product import PRODUCT` |
-| `delivery_copy.py` | Shared pedagogy strings for slides vs site |
+| `delivery_copy.py` | Shared pedagogy strings for slides, site, and teacher-guide review closer |
 
 Never hardcode titles, grades, or filenames in build scripts. `qa_scan.py` / `qa_check.py` enforce this.
 
 ## Output artifacts (`output/`)
 
 **Shared:** PDFs + TPT thumbnails (filenames from `output_files`).
+
+**Teacher Guide:** ends with a **Leave a Review** section (`delivery_copy.TPT_REVIEW_ASK`). Do not drop this closer.
 
 **Listing:** `TPT_Listing_Copy.md` — written by `build_thumbnails.py` via `build_listing.py` every build; required by `--post-build` QA.
 
@@ -323,7 +354,17 @@ Never hardcode titles, grades, or filenames in build scripts. `qa_scan.py` / `qa
 **Google Site:** intro → challenges → unlock (hashed letter trail, auto success/fail) → next room; digit maps stay in the teacher PDF only.
 
 - Each challenge: `digits: {"A": "4", "B": "1", ...}` (4 distinct digits); room `code` = correct-answer digit sequence
-- Prefer exactly **4 challenges per room**. Year-series products use 4 rooms; seasonal minis may use **1 room × 4 challenges**.
+- Prefer exactly **4 challenges per room**. Room count is `len(ROOMS)`. Grades 3–5 year series use 4 rooms. Grade 6 Maple Creek Lockdown uses 5 rooms and must set `colors.room5`. Seasonal minis may use **1 room × 4 challenges**. Do not require `room5` on 4-room products.
+
+## Answer shuffle (new products)
+
+Scaffold sets `answer_shuffle.enabled: true` in `product_spec.yaml`.
+At `PRODUCT` load, choices are shuffled deterministically from `answer_shuffle.seed`
+(searching upward until no correct letter appears more than 2 times in any room).
+Author challenges in natural order in `escape_room_content.py` — do **not** add
+in-file `_apply_answer_shuffle` helpers (double shuffle).
+Bump `answer_shuffle.seed` only if you need a different letter mix after content edits.
+The template demo omits the block (shuffle off). Finished older products are left as-is.
 
 ## Pitfalls (do NOT)
 
@@ -332,10 +373,14 @@ Never hardcode titles, grades, or filenames in build scripts. `qa_scan.py` / `qa
 - Do NOT patch hardcoded titles into `build_*.py` — use `product_spec.yaml`
 - Do NOT join `pe_strip` in the spec — it is a **list**; separators are chosen at render time
 - Do NOT put cleartext answers, digit maps, or explanations into the student site HTML/JS
+- Do NOT write a separate full scene prompt per clue, and do NOT copy one room still onto every clue. Generate the room once, then edit only the wooden-tray object with `build_tray_edit_prompt` and that room file as the reference. No counts
+- Do NOT GenerateImage unlock stills. Copy `scenes/{n}D.png` onto `unlock-room{n}.png` and `unlock-locked-room{n}.png`. The human supplies the unlock videos
 - Do NOT ship a `google_site` product without Cursor Grok accepted images, GitHub Pages deploy, and a live `google_site_url`
 - Do NOT put teacher PDFs / answer keys in the public Pages repo
 - Do NOT auto-run Drive publish — ask after successful QA, wait for human approval
 - Do NOT auto-run TPT listing draft — ask after Drive publish succeeds, wait for human approval; never click Submit/Publish
+- Do NOT omit the teacher-guide **Leave a Review** closer (`delivery_copy.TPT_REVIEW_ASK`)
+- Do NOT add in-file `_apply_answer_shuffle` helpers — load-time shuffle in `product.py` already runs when enabled
 
 ## Optional verification
 

@@ -8,6 +8,7 @@ from typing import Any
 
 import yaml
 
+from answer_shuffle import maybe_shuffle_rooms
 from escape_room_content import ROOMS, TEACHER_NOTES
 
 _DEFAULT_IMAGES = {
@@ -36,6 +37,23 @@ _SPEC_PATH = PRODUCT_ROOT / "product_spec.yaml"
 
 _ALLOWED_DELIVERY_FORMATS = frozenset({"pptx", "google_site"})
 _ALLOWED_CHALLENGE_LAYOUTS = frozenset({"card", "scene_overlay"})
+
+
+def _load_answer_shuffle(spec: dict) -> dict | None:
+    raw = spec.get("answer_shuffle")
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("product_spec.yaml answer_shuffle: must be a mapping")
+    enabled = bool(raw.get("enabled", False))
+    if enabled and "seed" not in raw:
+        raise ValueError(
+            "product_spec.yaml answer_shuffle.seed is required when enabled"
+        )
+    return {
+        "enabled": enabled,
+        "seed": int(raw["seed"]) if enabled else int(raw.get("seed") or 0),
+    }
 
 
 def _load_challenge_layout(spec: dict) -> str:
@@ -89,6 +107,7 @@ class Product:
     teacher_notes: dict = field(repr=False)
     images: dict = field(default_factory=lambda: dict(_DEFAULT_IMAGES))
     challenge_layout: str = "card"
+    answer_shuffle: dict = field(default_factory=dict)
     master_code: str = ""
 
     def output_path(self, key: str) -> Path:
@@ -139,7 +158,9 @@ def _validate(spec: dict) -> None:
 def _load() -> Product:
     spec: dict[str, Any] = yaml.safe_load(_SPEC_PATH.read_text())
     _validate(spec)
-    master_code = "-".join(r["code"] for r in ROOMS)
+    shuffle_cfg = _load_answer_shuffle(spec) or {}
+    rooms = maybe_shuffle_rooms(list(ROOMS), shuffle_cfg)
+    master_code = "-".join(r["code"] for r in rooms)
     output_dir = PRODUCT_ROOT / spec["output_dir"]
     output_dir.mkdir(parents=True, exist_ok=True)
     return Product(
@@ -162,10 +183,11 @@ def _load() -> Product:
         seo=dict(spec["seo"]),
         delivery_format=spec["delivery_format"],
         google_site_url=str(spec.get("google_site_url") or ""),
-        rooms=list(ROOMS),
+        rooms=rooms,
         teacher_notes=dict(TEACHER_NOTES),
         images=_load_images(spec),
         challenge_layout=_load_challenge_layout(spec),
+        answer_shuffle=shuffle_cfg,
         master_code=master_code,
     )
 
